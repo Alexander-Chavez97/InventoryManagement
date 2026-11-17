@@ -49,7 +49,14 @@ services:
     command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
     depends_on:
       - nginx
+    networks:
+     - default
+     - storefront
 
+networks:
+  storefront:
+    external: true
+    name: storefront_default
 
 volumes:
   postgres_data:
