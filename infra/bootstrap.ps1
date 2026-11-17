@@ -155,7 +155,7 @@ if (-not (Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue)) 
 $deployTask = "IMS-Deploy"
 if (-not (Get-ScheduledTask -TaskName $deployTask -ErrorAction SilentlyContinue)) {
     # Interactive session for the same Docker Desktop reason as the backup task.
-    $action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -ExecutionPolicy Bypass -File infra\deploy.ps1" -WorkingDirectory $InstallDir
+    $action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File infra\deploy.ps1" -WorkingDirectory $InstallDir
     $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration (New-TimeSpan -Days 3650)
     Register-ScheduledTask -TaskName $deployTask -Action $action -Trigger $trigger -RunLevel Limited
     Write-Host "Scheduled '$deployTask' to check GHCR for a new image every 5 minutes."
