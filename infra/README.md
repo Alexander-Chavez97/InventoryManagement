@@ -77,6 +77,25 @@ commit-SHA tag). This host only *pulls* that image:
 Rollback: disable IMS-Deploy first, set `IMAGE_TAG=<commit sha>` in `.env`,
 then `docker compose up -d web` and `docker compose restart nginx`.
 
+## 4b. Off-site backups (Cloudflare R2)
+
+The nightly **InventoryManagement-Backup** task runs `backup.py --offsite`:
+after the local DB dump and media tarball succeed, both are uploaded to
+`r2:novastar-backups/ims/`. If the upload fails the task exits 1.
+
+- rclone remote `r2` is shared with Storefront on this host (same Windows
+  user): `rclone listremotes` should list `r2:`. On a new host, set it up per
+  Storefront's DEPLOYMENT.md section 6 (Account API token, Object Read & Write,
+  scoped to the `novastar-backups` bucket, `no_check_bucket=true`).
+- R2 bucket rules for the `ims/` prefix: lifecycle delete after 30 days, and a
+  bucket lock of 14 days (objects can't be deleted or overwritten, even with
+  a valid key).
+- Restore drill (into a throwaway DB):
+  `rclone copy r2:novastar-backups/ims/<db file> backup\`, then
+  `docker compose exec -T db sh -c 'createdb -U $POSTGRES_USER ims_restore_test'`,
+  `docker compose cp backup\<db file> db:/tmp/r.sql`,
+  `docker compose exec -T db sh -c 'psql -q -U $POSTGRES_USER -d ims_restore_test -f /tmp/r.sql'`.
+
 ## 5. Make it survive a reboot
 
 The deploy and backup tasks above both only come back automatically
