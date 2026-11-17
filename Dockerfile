@@ -7,6 +7,7 @@ WORKDIR /app
 
 # libpq-dev + gcc are needed to build psycopg2-binary's dependencies on some platforms
 RUN apt-get update \
+    && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends libpq-dev gcc \
     && rm -rf /var/lib/apt/lists/*
 

@@ -15,7 +15,10 @@ services:
       timeout: 5s
       retries: 5
   web:
+    # build: for local dev; production pulls this image from GHCR (infra/deploy.ps1).
+    # IMAGE_TAG unset = latest; set it to a commit SHA to roll back.
     build: .
+    image: ghcr.io/novastar-communication/inventorymanagement:${IMAGE_TAG:-latest}
     restart: unless-stopped
     env_file: .env
     depends_on:
