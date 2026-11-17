@@ -30,7 +30,7 @@ See `.env.example` for what each value does.
 
 ## 2. One-time Django setup
 
-`docker compose up -d --build` (which the script just ran) already
+`docker compose up -d` (which the script just ran) already
 applies migrations and collects static files automatically on container
 start -- that's baked into `entrypoint.sh`. What's left is one-time and
 needs an interactive decision, so it's not in the script:
@@ -56,20 +56,30 @@ instead of an unlogged dashboard click:
 3. Zero Trust -> Access -> Applications -> lock `/admin/` behind an
    email-OTP policy, scoped to whoever actually needs admin access.
 
-## 4. Register the GitHub Actions runner
+## 4. Deploys: GHCR login + the IMS-Deploy task
 
-Covered in detail in the main project's CI/CD notes -- short version:
-Settings -> Actions -> Runners -> New self-hosted runner on this repo,
-follow the Windows instructions it gives you (the token it shows is
-short-lived, so don't delay), then set it to auto-start in the real
-desktop session via Task Scheduler ("At log on", "Run only when user is
-logged on", action = `run.cmd`) rather than `svc.cmd install` -- Docker
-Desktop's daemon isn't reachable from a service running in Session 0,
-only from an actual logged-in session.
+There is no self-hosted runner. CI (`.github/workflows/ci.yml`) tests, scans
+and builds on GitHub's own runners, and on every merge to `master` pushes
+`ghcr.io/novastar-communication/inventorymanagement:latest` (plus a
+commit-SHA tag). This host only *pulls* that image:
+
+1. One-time: create a GitHub personal access token with only
+   `read:packages`, then `docker login ghcr.io -u <github-username>` and
+   paste the token as the password. Docker stores it; it survives reboots.
+2. `bootstrap.ps1` registers the **IMS-Deploy** scheduled task, which runs
+   `infra\deploy.ps1` every 5 minutes. When GHCR has a newer image it runs
+   `backup.py`, recreates `web`, then restarts `nginx` (nginx caches `web`'s
+   IP at startup, so a recreated `web` would otherwise 502).
+3. Merges no longer update this clone's files. If a change touches
+   `docker-compose.yml`, `nginx/`, `infra/` or `.env.example`, run
+   `git pull` here by hand.
+
+Rollback: disable IMS-Deploy first, set `IMAGE_TAG=<commit sha>` in `.env`,
+then `docker compose up -d web` and `docker compose restart nginx`.
 
 ## 5. Make it survive a reboot
 
-The runner and the backup task above both only come back automatically
+The deploy and backup tasks above both only come back automatically
 if this account auto-logs-in after a restart -- otherwise they sit
 waiting at the lock screen. Use Sysinternals' **Autologon** tool (stores
 the password encrypted via LSA secrets) rather than `netplwiz`, which

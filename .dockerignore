@@ -6,3 +6,5 @@ __pycache__
 media
 staticfiles
 db.sqlite3
+backup
+actions-runner

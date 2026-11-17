@@ -15,10 +15,11 @@
         component finish-up) is a GUI wizard with no supported silent
         flag for that part. You still have to open it once by hand after
         this script installs it.
-      - The GitHub Actions runner registration token from
-        Settings -> Actions -> Runners -> New self-hosted runner is
-        short-lived and tied to your own GitHub login -- it can't be
-        baked into a script. That step stays manual; see infra/README.md.
+      - The one-time GHCR login (`docker login ghcr.io`) needs a GitHub
+        personal access token with read:packages, tied to a person's
+        GitHub login -- it can't be baked into a script. That step stays
+        manual; see infra/README.md. Do it before this script's last step,
+        which pulls the image.
       - Real secrets (POSTGRES_PASSWORD, CLOUDFLARE_TUNNEL_TOKEN,
         SENTRY_DSN, EMAIL_*) have to come from you. This script generates
         a random DJANGO_SECRET_KEY (safe to automate, needs no human
@@ -43,7 +44,7 @@
 
 param(
     [string]$InstallDir = "C:\Users\novastar\Desktop\InventoryManagement",
-    [string]$RepoUrl = "https://github.com/Alexander-Chavez97/InventoryManagement.git"
+    [string]$RepoUrl = "https://github.com/Novastar-Communication/InventoryManagement.git"
 )
 
 $ErrorActionPreference = "Stop"
@@ -150,12 +151,26 @@ if (-not (Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue)) 
     Write-Host "Scheduled task '$taskName' already exists, skipping."
 }
 
+# --- 5b. Pull-based deploy task (replaces the old self-hosted runner) ---
+$deployTask = "IMS-Deploy"
+if (-not (Get-ScheduledTask -TaskName $deployTask -ErrorAction SilentlyContinue)) {
+    # Interactive session for the same Docker Desktop reason as the backup task.
+    $action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -ExecutionPolicy Bypass -File infra\deploy.ps1" -WorkingDirectory $InstallDir
+    $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration (New-TimeSpan -Days 3650)
+    Register-ScheduledTask -TaskName $deployTask -Action $action -Trigger $trigger -RunLevel Limited
+    Write-Host "Scheduled '$deployTask' to check GHCR for a new image every 5 minutes."
+} else {
+    Write-Host "Scheduled task '$deployTask' already exists, skipping."
+}
+
 # --- 6. Bring the stack up ----------------------------------------------
 Write-Step "Starting the stack"
-docker compose up -d --build
+Write-Warning "This pulls the image from GHCR -- run 'docker login ghcr.io' first if you haven't (infra/README.md section 4)."
+docker compose pull
+docker compose up -d
 docker compose ps
 
 Write-Host ""
 Write-Host "Bootstrap steps done. Still manual, on purpose (see the .DESCRIPTION" -ForegroundColor Yellow
 Write-Host "above and infra/README.md): the one-time Django migrate/createsuperuser," -ForegroundColor Yellow
-Write-Host "the Cloudflare Tunnel route, and registering the GitHub Actions runner." -ForegroundColor Yellow
+Write-Host "the Cloudflare Tunnel route, and the one-time GHCR login." -ForegroundColor Yellow

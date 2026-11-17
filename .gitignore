@@ -55,3 +55,6 @@ _to_delete/
 # vendor catalog PDF isn't part of the app.
 /*.sql
 /*.pdf
+
+# Old self-hosted Actions runner folder on the Mini PC (holds runner credentials)
+actions-runner/

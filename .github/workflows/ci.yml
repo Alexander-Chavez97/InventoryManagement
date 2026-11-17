@@ -8,7 +8,7 @@ name: CI
 # Also runs the DevSecOps gate: secret scanning (gitleaks), dependency
 # vulnerability scanning (pip-audit), and Django's own deploy security
 # checklist (manage.py check --deploy). All three are REQUIRED before
-# `deploy` runs -- this exists because demo/mcp.env got committed with
+# `build` (and so any deploy) runs -- this exists because demo/mcp.env got committed with
 # real secrets straight to master with nothing to catch it (see git
 # history around 2026-10-15). secret-scan is what would have caught that.
 on:
@@ -93,39 +93,52 @@ jobs:
           tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
           /tmp/gitleaks detect --source . --config .gitleaks.toml --redact -v
 
-  deploy:
+  build:
+    # Replaces the old self-hosted `deploy` job. Builds and scans on GitHub's
+    # own runners; on master, pushes the image to GHCR. The Mini PC pulls it
+    # via infra/deploy.ps1 (IMS-Deploy scheduled task) -- nothing triggered
+    # from GitHub runs code on the production machine anymore.
     needs: [test, secret-scan]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-    runs-on: self-hosted
-    defaults:
-      run:
-        # -ExecutionPolicy Bypass: Windows PowerShell's default policy
-        # (Restricted) blocks running any local .ps1 file, including the
-        # temp script the runner generates per step -- this scopes the
-        # bypass to just these CI-run scripts rather than changing the
-        # Mini PC's system-wide execution policy.
-        shell: 'powershell -ExecutionPolicy Bypass -Command ". ''{0}''"'
-
-    # Runs on the Mini PC itself, via the self-hosted runner registered
-    # there. Deliberately no actions/checkout step: this operates on the
-    # one real production clone (git fetch + reset, not a fresh checkout
-    # into the runner's own _work folder), since that's the clone with
-    # the real .env and the Postgres/static/media volumes docker-compose
-    # expects to find next to it.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
-      - name: Pull latest master
-        run: |
-          cd "C:\Users\novastar\Desktop\InventoryManagement"
-          git fetch origin
-          git reset --hard origin/master
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v3
 
-      - name: Back up before deploying
-        run: |
-          cd "C:\Users\novastar\Desktop\InventoryManagement"
-          python backup.py
+      - name: Build image (not pushed yet -- scan it first)
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: false
+          load: true
+          tags: inventorymanagement:ci
 
-      - name: Rebuild and restart
-        run: |
-          cd "C:\Users\novastar\Desktop\InventoryManagement"
-          docker compose up -d --build web
-          docker compose ps
+      - name: Scan image for known vulnerabilities (Trivy)
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: inventorymanagement:ci
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+          # OS CVEs with no released fix can't be remediated here; fixable
+          # ones (app deps, or a Debian package with a patch) still fail.
+          ignore-unfixed: "true"
+
+      - name: Log in to GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push image (master only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/novastar-communication/inventorymanagement:latest
+            ghcr.io/novastar-communication/inventorymanagement:${{ github.sha }}
