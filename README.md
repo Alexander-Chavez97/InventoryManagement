@@ -72,6 +72,10 @@ docker compose exec web python manage.py test
 
 Works the same way outside Docker (`python manage.py test`) as long as `DJANGO_SECRET_KEY` and the Postgres env vars are set — the test runner doesn't need `DJANGO_DEBUG=True` or a live login-lockout window to pass; both are handled automatically for test runs.
 
+## Deployment
+
+Merges to `master` are tested, scanned, and built into an image on GitHub's runners, then pushed to GHCR. The production host pulls the new image on its own within about 5 minutes, backing up the database first. Setup and rollback: [`infra/README.md`](infra/README.md) section 4.
+
 ## API
 
 Read-only endpoints via Django REST Framework:
