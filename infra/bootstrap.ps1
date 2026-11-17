@@ -142,7 +142,7 @@ if (-not (Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue)) 
     # session (not "whether user is logged on or not") -- backup.py shells
     # out to `docker compose exec`, which needs the same Docker Desktop
     # named pipe that's only visible from an interactive session.
-    $action = New-ScheduledTaskAction -Execute "python" -Argument "backup.py" -WorkingDirectory $InstallDir
+    $action = New-ScheduledTaskAction -Execute "python" -Argument "backup.py --offsite" -WorkingDirectory $InstallDir
     $trigger = New-ScheduledTaskTrigger -Daily -At 2am
     $settings = New-ScheduledTaskSettingsSet -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 5)
     Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Settings $settings -RunLevel Limited

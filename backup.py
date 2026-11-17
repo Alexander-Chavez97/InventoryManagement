@@ -4,8 +4,13 @@ backup.py — Postgres + media backups for the Inventory Management System.
 Run on a schedule (cron, systemd timer, etc.). Requires Docker + the
 Compose plugin on PATH, and must be run from (or point at) the project
 directory containing docker-compose.yml.
+
+`--offsite` also uploads the new files to Cloudflare R2 (rclone remote `r2`,
+see infra/README.md). The nightly task passes it; the pre-deploy backup in
+infra/deploy.ps1 doesn't, so an R2 outage can never block a deploy.
 """
 
+import shutil
 import subprocess
 import sys
 from datetime import datetime, timedelta
@@ -14,6 +19,7 @@ from pathlib import Path
 PROJECT_DIR = Path(__file__).resolve().parent  # the folder this script lives in
 BACKUP_DIR = PROJECT_DIR / "backup"  # matches the ./backup:/backups bind mount in docker-compose.yml
 RETENTION_DAYS = 30
+OFFSITE_REMOTE = "r2:novastar-backups/ims/"  # R2 lifecycle + bucket lock rules apply to this prefix
 
 
 def run(cmd):
@@ -44,6 +50,13 @@ def main():
             "web", "sh", "-c",
             'tar czf "/backups/media_${BACKUP_TS}.tar.gz" -C /app/mediafiles .',
         ])
+
+        # Off-site copy. A failure here exits 1 so the nightly task shows it.
+        if "--offsite" in sys.argv:
+            # Task Scheduler's PATH can miss winget's Links folder, so fall back to it.
+            rclone = shutil.which("rclone") or str(Path.home() / "AppData/Local/Microsoft/WinGet/Links/rclone.exe")
+            for name in (f"db_{timestamp}.sql", f"media_{timestamp}.tar.gz"):
+                run([rclone, "copy", str(BACKUP_DIR / name), OFFSITE_REMOTE])
 
         # Retention cleanup.
         cutoff = datetime.now() - timedelta(days=RETENTION_DAYS)
