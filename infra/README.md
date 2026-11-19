@@ -82,6 +82,8 @@ then `docker compose up -d web` and `docker compose restart nginx`.
 The nightly **InventoryManagement-Backup** task runs `backup.py --offsite`:
 after the local DB dump and media tarball succeed, both are uploaded to
 `r2:novastar-backups/ims/`. If the upload fails the task exits 1.
+Failure alerts: append `--ping <Healthchecks.io ping URL>` to the task's arguments
+(after `--offsite`); a failed or missing night then emails whoever the check notifies.
 
 - rclone remote `r2` is shared with Storefront on this host (same Windows
   user): `rclone listremotes` should list `r2:`. On a new host, set it up per
