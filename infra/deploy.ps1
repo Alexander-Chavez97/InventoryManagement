@@ -24,7 +24,8 @@ if ($latest -eq $running) { exit 0 }  # already running the newest image
 python backup.py
 if ($LASTEXITCODE -ne 0) { exit 1 }
 
-docker compose up -d web
+# --no-build: never fall back to building a local image if the GHCR one is missing
+docker compose up -d --no-build web
 if ($LASTEXITCODE -ne 0) { exit 1 }
 
 # nginx resolves "web" once at startup; a recreated web container gets a new IP (the Nov 2026 502).
