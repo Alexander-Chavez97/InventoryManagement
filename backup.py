@@ -8,11 +8,16 @@ directory containing docker-compose.yml.
 `--offsite` also uploads the new files to Cloudflare R2 (rclone remote `r2`,
 see infra/README.md). The nightly task passes it; the pre-deploy backup in
 infra/deploy.ps1 doesn't, so an R2 outage can never block a deploy.
+
+`--ping <url>` reports the result to a Healthchecks.io check (success, or
+<url>/fail), so a failed or skipped night emails someone. The URL lives in
+the scheduled task's arguments, not in git.
 """
 
 import shutil
 import subprocess
 import sys
+import urllib.request
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -26,6 +31,17 @@ def run(cmd):
     result = subprocess.run(cmd, cwd=PROJECT_DIR)
     if result.returncode != 0:
         raise RuntimeError(f"command failed ({result.returncode}): {' '.join(cmd)}")
+
+
+def ping(suffix=""):
+    """Report to Healthchecks.io when run with --ping <url>; a failed ping never fails the backup."""
+    if "--ping" not in sys.argv:
+        return
+    try:
+        url = sys.argv[sys.argv.index("--ping") + 1]
+        urllib.request.urlopen(url + suffix, timeout=10)
+    except Exception:
+        pass
 
 
 def main():
@@ -67,9 +83,11 @@ def main():
                 removed += 1
 
         print(f"{datetime.now().isoformat()} Backup succeeded: {timestamp} (removed {removed} old file(s))")
+        ping()
 
     except Exception as exc:
         print(f"{datetime.now().isoformat()} BACKUP FAILED: {exc}", file=sys.stderr)
+        ping("/fail")
         sys.exit(1)
 
 
