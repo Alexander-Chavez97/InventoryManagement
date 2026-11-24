@@ -28,14 +28,17 @@ import sentry_sdk
 from sentry_sdk.integrations.django import DjangoIntegration
 
 SENTRY_DSN = os.environ.get("SENTRY_DSN", "")
+# Kept as a dict so a test can check the installed sentry-sdk still accepts every
+# option -- CI has no DSN, so init() never runs there and a bad option would only
+# crash production on startup (the Storefront went down this way in Nov 2026).
+SENTRY_OPTIONS = {
+    "integrations": [DjangoIntegration()],
+    "traces_sample_rate": 1.0,
+    "send_default_pii": False,
+    "environment": os.environ.get("DJANGO_ENV", "production"),
+}
 if SENTRY_DSN:
-    sentry_sdk.init(
-        dsn=SENTRY_DSN,
-        integrations=[DjangoIntegration()],
-        traces_sample_rate=1.0,
-        send_default_pii=False,
-        environment=os.environ.get("DJANGO_ENV", "production"),
-    )
+    sentry_sdk.init(dsn=SENTRY_DSN, **SENTRY_OPTIONS)
 
 ALLOWED_HOSTS = [
     h.strip()

@@ -4,6 +4,15 @@ from django.test import TestCase
 from django.urls import reverse
 
 
+class SentryConfigTests(TestCase):
+    def test_installed_sentry_sdk_accepts_our_options(self):
+        """A newer sentry-sdk rejecting an option crashes production on startup."""
+        import sentry_sdk
+        from django.conf import settings
+
+        sentry_sdk.Client(**settings.SENTRY_OPTIONS)  # no DSN: validates options, sends nothing
+
+
 class HealthzTests(TestCase):
     def test_healthz_is_reachable_without_login(self):
         response = self.client.get(reverse("healthz"))
