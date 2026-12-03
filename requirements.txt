@@ -7,5 +7,5 @@ djangorestframework>=3.18.3,<4
 django-htmx>=1.29.0,<2
 gunicorn>=27.0.1,<28
 django-axes>=9.1.0,<10
-sentry-sdk>=2.75.0,<3  # 3.x rejects send_default_pii; upgrade on purpose, not by rebuild
+sentry-sdk>=2.77.0,<3  # 3.x rejects send_default_pii; upgrade on purpose, not by rebuild
 openpyxl>=3.1.5,<4
