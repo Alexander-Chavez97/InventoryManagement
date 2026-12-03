@@ -8,6 +8,12 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
+    ignore:
+      # sentry-sdk 3.x rejects send_default_pii (main/settings.py) -- the same
+      # break that took Storefront down in Nov 2026. Upgrade to 3.x on purpose,
+      # with the settings change, then delete this rule. 2.x updates still come.
+      - dependency-name: "sentry-sdk"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
