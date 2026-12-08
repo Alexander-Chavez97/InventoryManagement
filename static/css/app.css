@@ -671,3 +671,47 @@ a.cell-strong:hover { color: var(--maroon-dark); }
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
+
+/* ---------- Page loader ----------
+   On the first page load in a browser tab (static/js/loader.js) the star sweeps in from the left and the name is
+   uncovered behind it, then the overlay fades. CSS only (the CSP blocks inline
+   JS). Star geometry comes from logo.png: left 286px, top 13px, 83px wide, on
+   a 370x96 logo. The reveal edge tracks the star's centre because both use the
+   same duration and easing. */
+.page-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: #fafcf9;
+  pointer-events: none;
+  animation: loader-hide 200ms ease-in 850ms forwards;
+}
+.page-loader-logo { position: relative; width: min(296px, 70vw); aspect-ratio: 370 / 96; }
+.page-loader-name, .page-loader-star { position: absolute; display: block; height: auto; }
+.page-loader-name {
+  inset: 0;
+  width: 100%;
+  clip-path: inset(0 88.8% 0 0);
+  animation: loader-reveal 650ms cubic-bezier(0.55, 0, 0.25, 1) forwards,
+             loader-reveal-tail 150ms ease-out 650ms forwards;
+}
+.page-loader-star {
+  left: 77.3%;
+  top: 13.5%;
+  width: 22.4%;
+  animation: loader-sweep 650ms cubic-bezier(0.55, 0, 0.25, 1) both;
+}
+@keyframes loader-sweep {
+  from { transform: translateX(-345%) rotate(-40deg); opacity: 0; }
+  20% { opacity: 1; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes loader-reveal { to { clip-path: inset(0 11.5% 0 0); } }
+@keyframes loader-reveal-tail { to { clip-path: inset(0 0 0 0); } }
+@keyframes loader-hide { to { opacity: 0; visibility: hidden; } }
+
+.loader-seen .page-loader { display: none; }
+@media (prefers-reduced-motion: reduce) { .page-loader { display: none !important; } }
+@media print { .page-loader { display: none !important; } }

@@ -9,12 +9,19 @@
     <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}" />
     <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}" />
     <link rel="stylesheet" href="{% static 'css/app.css' %}" />
+    <script src="{% static 'js/loader.js' %}"></script>
     <script src="{% static 'js/htmx.min.js' %}" defer></script>
     <script src="{% static 'js/forms.js' %}" defer></script>
     <script src="{% static 'js/app.js' %}" defer></script>
   </head>
   <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
     <a class="skip-link" href="#main">Skip to main content</a>
+    <div class="page-loader" aria-hidden="true">
+      <div class="page-loader-logo">
+        <img class="page-loader-name" src="{% static 'img/loader-name.png' %}" alt="" width="370" height="96" />
+        <img class="page-loader-star" src="{% static 'img/loader-star.png' %}" alt="" width="83" height="69" />
+      </div>
+    </div>
     {% if user.is_authenticated %}
     {% with url_name=request.resolver_match.url_name %}
     <header class="app-header">
