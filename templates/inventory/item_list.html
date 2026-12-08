@@ -54,35 +54,3 @@
   </aside>
 </div>
 {% endblock %}
-{% block extra_js %}
-<script>
-  // Slide-over (under 1440px): focus moves into the panel, Tab stays inside,
-  // Escape closes, and focus returns to the row that opened it.
-  (function () {
-    var panel = document.getElementById("item-detail-panel");
-    var lastRow = null;
-    function overlayOpen() {
-      return getComputedStyle(panel).position === "fixed" && panel.querySelector(".detail-title");
-    }
-    document.body.addEventListener("htmx:afterSwap", function (e) {
-      if (e.detail.target.id !== "item-detail-content") return;
-      if (panel.querySelector(".detail-title")) {
-        lastRow = e.detail.requestConfig.elt.closest("tr") || lastRow;
-        if (overlayOpen()) panel.querySelector(".detail-panel-close").focus();
-      } else if (lastRow && document.contains(lastRow)) {
-        lastRow.focus();
-      }
-    });
-    document.addEventListener("keydown", function (e) {
-      if (!overlayOpen()) return;
-      if (e.key === "Escape") { panel.querySelector(".detail-panel-close").click(); return; }
-      if (e.key !== "Tab") return;
-      var f = panel.querySelectorAll('a[href], button, input, select, textarea, [tabindex="0"]');
-      var first = f[0], last = f[f.length - 1];
-      if (!panel.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
-      else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    });
-  })();
-</script>
-{% endblock %}

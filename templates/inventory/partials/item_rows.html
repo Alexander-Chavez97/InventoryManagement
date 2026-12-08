@@ -19,14 +19,13 @@
       hx-get="{% url 'inventory:item_detail_panel' item.pk %}"
       hx-target="#item-detail-content"
       hx-swap="innerHTML"
-      hx-trigger="click, keydown[key=='Enter']"
+      hx-trigger="open-detail"
       tabindex="0"
-      hx-on::after-request="document.querySelectorAll('.inventory-table tr.selected').forEach(el => el.classList.remove('selected')); this.classList.add('selected')"
     >
       <td data-label="Product">
         <div class="product-cell">
           <span class="avatar-chip">{{ item.model_name|avatar_initials }}</span>
-          <a class="cell-strong" href="{% url 'inventory:item_detail' item.pk %}" onclick="event.stopPropagation()" onkeydown="event.stopPropagation()">{{ item.model_name }}</a>
+          <a class="cell-strong" href="{% url 'inventory:item_detail' item.pk %}">{{ item.model_name }}</a>
         </div>
       </td>
       <td data-label="Category" class="cell-muted">{{ item.category_path }}</td>

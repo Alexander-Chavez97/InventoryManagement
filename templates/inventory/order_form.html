@@ -75,29 +75,4 @@
   </section>
 </div>
 {% endblock %}
-{% block extra_js %}
-<script>
-  document.querySelectorAll(".order-line").forEach(function (row) {
-    var itemSelect = row.querySelector('select[name$="-item"]');
-    var qtyInput = row.querySelector('input[name$="-quantity_shipped"]');
-    var hint = row.querySelector("[data-stock-hint]");
-    if (!itemSelect || !qtyInput || !hint) return;
 
-    function update() {
-      var option = itemSelect.options[itemSelect.selectedIndex];
-      var onHand = option ? option.getAttribute("data-quantity") : null;
-      if (!onHand) {
-        hint.textContent = "";
-        qtyInput.removeAttribute("max");
-        return;
-      }
-      qtyInput.max = onHand;
-      hint.textContent = (qtyInput.value || 0) + " of " + onHand + " total";
-    }
-
-    itemSelect.addEventListener("change", update);
-    qtyInput.addEventListener("input", update);
-    update();
-  });
-</script>
-{% endblock %}
