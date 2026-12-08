@@ -682,9 +682,11 @@ a.cell-strong:hover { color: var(--maroon-dark); }
   position: fixed;
   inset: 0;
   z-index: 1000;
-  display: grid;
   place-items: center;
   background: #fafcf9;
+  /* !important beats the inline display:none in base.html, which keeps the loader
+     hidden if this stylesheet is missing or stale. */
+  display: grid !important;
   pointer-events: none;
   animation: loader-hide 200ms ease-in 850ms forwards;
 }
@@ -712,6 +714,6 @@ a.cell-strong:hover { color: var(--maroon-dark); }
 @keyframes loader-reveal-tail { to { clip-path: inset(0 0 0 0); } }
 @keyframes loader-hide { to { opacity: 0; visibility: hidden; } }
 
-.loader-seen .page-loader { display: none; }
+.loader-seen .page-loader { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .page-loader { display: none !important; } }
 @media print { .page-loader { display: none !important; } }
