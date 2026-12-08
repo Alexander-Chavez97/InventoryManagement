@@ -246,7 +246,7 @@ class OrderHeaderForm(forms.ModelForm):
         widgets = {
             "client_name": forms.TextInput(attrs={"placeholder": "Who this is going to"}),
             "client_email": forms.EmailInput(attrs={"placeholder": "Where to send the order notice"}),
-            "job_reference": forms.TextInput(attrs={"placeholder": "PO number, job name, etc. (optional)"}),
+            "job_reference": forms.TextInput(attrs={"placeholder": "PO number, job name, etc."}),
             "notes": forms.Textarea(attrs={"rows": 3}),
         }
 
