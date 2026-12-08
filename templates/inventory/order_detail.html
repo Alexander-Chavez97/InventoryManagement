@@ -1,71 +1,78 @@
 {% extends "base.html" %}
 {% block title %}{{ order.order_number }}{% endblock %}
 {% block content %}
-<p><a href="{% url 'inventory:order_list' %}">← All orders</a></p>
-<section class="card">
-  <p class="eyebrow">{{ order.order_number }}</p>
-  <h1>To {{ order.client_name }}</h1>
-  <dl class="meta">
-    <div>
-      <dt>Email</dt>
-      <dd>{{ order.client_email }}</dd>
-    </div>
-    {% if order.job_reference %}
-    <div>
-      <dt>Job reference</dt>
-      <dd>{{ order.job_reference }}</dd>
-    </div>
-    {% endif %}
-    <div>
-      <dt>Sent by</dt>
-      <dd>{{ order.created_by|default:"Unknown" }}</dd>
-    </div>
-    <div>
-      <dt>Date</dt>
-      <dd>{{ order.created_at }}</dd>
-    </div>
-    <div>
-      <dt>Email status</dt>
-      <dd>
-        {% if order.email_delivered %}
-        <span class="badge status-active">Sent {{ order.email_sent_at }}</span>
-        {% else %}
-        <span class="badge status-review">Not sent</span>
-        {% endif %}
-      </dd>
-    </div>
-  </dl>
-  {% if order.notes %}<p><strong>Notes:</strong> {{ order.notes }}</p>{% endif %}
+<div class="intake-page">
+  <a class="back-link" href="{% url 'inventory:order_list' %}">← All orders</a>
 
-  {% if not order.email_delivered %}
-  <form method="post" action="{% url 'inventory:order_resend_email' order.pk %}">
-    {% csrf_token %}
-    <button type="submit" class="secondary">Resend email</button>
-  </form>
-  {% endif %}
-</section>
+  <section class="card intake-card">
+    <p class="order-number">{{ order.order_number }}</p>
+    <h1>To {{ order.client_name }}</h1>
+    <dl class="summary">
+      <div>
+        <dt>Email</dt>
+        <dd>{{ order.client_email }}</dd>
+      </div>
+      {% if order.job_reference %}
+      <div>
+        <dt>Job reference</dt>
+        <dd>{{ order.job_reference }}</dd>
+      </div>
+      {% endif %}
+      <div>
+        <dt>Sent by</dt>
+        <dd>{{ order.created_by|default:"Unknown" }}</dd>
+      </div>
+      <div>
+        <dt>Date</dt>
+        <dd>{{ order.created_at|date:"M j, Y, g:i A" }}</dd>
+      </div>
+      <div class="summary-wide">
+        <dt>Email status</dt>
+        <dd class="email-status">
+          {% if order.email_delivered %}
+          <span class="badge status-active"><span class="badge-dot"></span>Sent {{ order.email_sent_at|date:"M j, Y, g:i A" }}</span>
+          {% else %}
+          <span class="badge status-review"><span class="badge-dot"></span>Not sent</span>
+          <form method="post" action="{% url 'inventory:order_resend_email' order.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="secondary">Resend email</button>
+          </form>
+          {% endif %}
+        </dd>
+      </div>
+      {% if order.notes %}
+      <div class="summary-wide">
+        <dt>Notes</dt>
+        <dd>{{ order.notes }}</dd>
+      </div>
+      {% endif %}
+    </dl>
+  </section>
 
-<section class="card">
-  <h2>Items shipped</h2>
-  <table class="inventory-table">
-    <thead>
-      <tr>
-        <th>Item</th>
-        <th>Category</th>
-        <th>Qty</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for line in order.lines.all %}
-      <tr>
-        <td data-label="Item">
-          <a href="{% url 'inventory:item_detail' line.item.pk %}" class="mono">{{ line.item.model_name }}</a>
-        </td>
-        <td data-label="Category">{{ line.item.category_path }}</td>
-        <td data-label="Qty">{{ line.quantity_shipped }}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-</section>
+  <section class="card intake-card">
+    <h2>Items shipped</h2>
+    <div class="table-frame">
+      <table class="inventory-table review-table">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Category</th>
+            <th class="cell-right">Qty</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for line in order.lines.all %}
+          <tr>
+            <td data-label="Item" class="nowrap">
+              <a class="order-link" href="{% url 'inventory:item_detail' line.item.pk %}">{{ line.item.model_name }}</a>
+            </td>
+            <td data-label="Category" class="cell-muted">{{ line.item.category_path }}</td>
+            <td data-label="Qty" class="cell-strong cell-right">{{ line.quantity_shipped }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
 {% endblock %}
