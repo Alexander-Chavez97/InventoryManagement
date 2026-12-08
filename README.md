@@ -58,7 +58,7 @@ cd InventoryManagement
 cp .env.example .env   # fill in real values
 docker compose up -d --build
 docker compose exec web python manage.py migrate
-docker compose exec web python manage.py load_categories  # one-time: loads the category catalog from the *.txt files
+docker compose exec web python manage.py load_categories  # one-time: loads the category catalog from data/categories/*.txt
 docker compose exec web python manage.py createsuperuser
 ```
 

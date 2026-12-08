@@ -5,7 +5,7 @@ from django.core.management.base import BaseCommand, CommandError
 
 from inventory.models import Category, Subcategory, SubSubcategory
 
-# Exact filenames as they live in the project root (double spaces and all --
+# Exact filenames as they live in data/categories/ (double spaces and all --
 # must match on disk).
 CATEGORY_FILES = [
     "Access Control.txt",
@@ -70,15 +70,15 @@ def parse_category_file(path):
 class Command(BaseCommand):
     help = (
         "Load the Category / Subcategory / Sub-subcategory catalog from the "
-        "*.txt files in the project root. Safe to re-run: existing rows are "
+        "*.txt files in data/categories/. Safe to re-run: existing rows are "
         "matched by name and left alone, only new ones are added."
     )
 
     def add_arguments(self, parser):
         parser.add_argument(
             "--dir",
-            default=str(settings.BASE_DIR),
-            help="Directory the catalog .txt files live in (default: project root).",
+            default=str(settings.BASE_DIR / "data" / "categories"),
+            help="Directory the catalog .txt files live in (default: data/categories/).",
         )
 
     def handle(self, *args, **options):
