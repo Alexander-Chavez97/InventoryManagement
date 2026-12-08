@@ -1,14 +1,15 @@
 {% load inventory_extras %}
 {% if items %}
-<table class="inventory-table">
+<div class="table-frame">
+<table class="inventory-table item-table">
   <thead>
     <tr>
       <th>Product</th>
       <th>Category</th>
       <th>Status</th>
-      <th>Qty</th>
+      <th class="cell-right">Qty</th>
       <th>Location</th>
-      <th>Price</th>
+      <th class="cell-right">Price</th>
     </tr>
   </thead>
   <tbody>
@@ -18,44 +19,32 @@
       hx-get="{% url 'inventory:item_detail_panel' item.pk %}"
       hx-target="#item-detail-content"
       hx-swap="innerHTML"
-      hx-trigger="click"
-      hx-on::htmx:after-request="document.querySelectorAll('.inventory-table tr.selected').forEach(el => el.classList.remove('selected')); this.classList.add('selected')"
+      hx-trigger="open-detail"
+      tabindex="0"
     >
       <td data-label="Product">
         <div class="product-cell">
           <span class="avatar-chip">{{ item.model_name|avatar_initials }}</span>
-          <a class="cell-strong" href="{% url 'inventory:item_detail' item.pk %}" onclick="event.stopPropagation()">{{ item.model_name }}</a>
+          <a class="cell-strong" href="{% url 'inventory:item_detail' item.pk %}">{{ item.model_name }}</a>
         </div>
       </td>
       <td data-label="Category" class="cell-muted">{{ item.category_path }}</td>
       <td data-label="Status"><span class="badge status-{{ item.status|lower }}"><span class="badge-dot"></span>{{ item.get_status_display }}</span></td>
       <td data-label="Qty" class="cell-strong cell-right">{{ item.quantity }}</td>
       <td data-label="Location" class="cell-muted">{{ item.location|default:"Unassigned" }}</td>
-      <td data-label="Price" class="cell-strong cell-right">{% if item.price is not None %}${{ item.price }}{% else %}—{% endif %}</td>
+      <td data-label="Price" class="cell-strong cell-right">{% if item.price is not None %}${{ item.price|floatformat:"2g" }}{% else %}—{% endif %}</td>
     </tr>
     {% endfor %}
   </tbody>
 </table>
+</div>
 
-{% if paginator and paginator.num_pages > 1 %}
-<nav class="pagination" aria-label="Pagination">
-  {% if page_obj.has_previous %}
-  <a href="?page={{ page_obj.previous_page_number }}"
-     hx-get="{% url 'inventory:item_list' %}?page={{ page_obj.previous_page_number }}"
-     hx-target="#item-results"
-     hx-swap="innerHTML"
-     hx-include="#filter-form">&larr; Prev</a>
-  {% endif %}
-  <span class="page-info">Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
-  {% if page_obj.has_next %}
-  <a href="?page={{ page_obj.next_page_number }}"
-     hx-get="{% url 'inventory:item_list' %}?page={{ page_obj.next_page_number }}"
-     hx-target="#item-results"
-     hx-swap="innerHTML"
-     hx-include="#filter-form">Next &rarr;</a>
-  {% endif %}
-</nav>
-{% endif %}
+{% url 'inventory:item_list' as list_url %}
+{% include "inventory/partials/pagination.html" with list_url=list_url target="#item-results" form="#filter-form" %}
 {% else %}
-<p class="empty">No items match this search.</p>
+<div class="table-frame empty-state">
+  <h2>No items match these filters</h2>
+  <p>Try a shorter model name, or include out-of-stock items.</p>
+  <a class="secondary" href="{% url 'inventory:item_list' %}">Clear all filters</a>
+</div>
 {% endif %}

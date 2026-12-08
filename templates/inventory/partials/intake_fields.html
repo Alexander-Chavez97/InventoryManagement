@@ -1,7 +1,7 @@
 <div id="intake-form">
   {% if item %}
   {% if merged %}
-  <p class="success">Added {{ merged_quantity }} more {{ item.model_name }} -- now {{ item.quantity }} total.</p>
+  <p class="success">Added {{ merged_quantity }} more {{ item.model_name }}. Now {{ item.quantity }} total.</p>
   {% else %}
   <p class="success">Recorded {{ item.display_name }}{% if item.photos.count %} with {{ item.photos.count }} photo{{ item.photos.count|pluralize }}{% endif %}.</p>
   {% endif %}
@@ -9,25 +9,29 @@
     {% if matched_pattern %}
     <p class="muted">New model "{{ item.model_name }}" added to the catalog (matches: {{ matched_pattern.label }}).</p>
     {% else %}
-    <p class="warning">Heads up -- "{{ item.model_name }}" doesn't match any known model format. Added to the catalog, flagged for review.</p>
+    <p class="warning">Heads up: "{{ item.model_name }}" doesn't match any known model format. Added to the catalog, flagged for review.</p>
     {% endif %}
   {% endif %}
   {% endif %}
   <form
     method="post"
     action="{% url 'inventory:intake' %}"
+    data-draft="intake"
+    data-draft-restore="1"
     enctype="multipart/form-data"
     hx-post="{% url 'inventory:intake' %}"
     hx-encoding="multipart/form-data"
     hx-target="#intake-form"
     hx-swap="outerHTML"
-    hx-on::after-swap="window.InventoryIntake && InventoryIntake.bind()"
+    hx-disabled-elt="find button[type=submit]"
+    hx-disinherit="hx-disabled-elt"
   >
     {% csrf_token %}
     {{ form.non_field_errors }}
 
     <div class="field-group" id="model-name-group">
       <label class="field-label" for="{{ form.model_name.id_for_label }}">Model name</label>
+      <p class="field-help muted">Scan the barcode or type the model name.</p>
       {{ form.model_name }}
       <datalist id="model-name-suggestions">
         {% for name in catalog_names %}<option value="{{ name }}"></option>{% endfor %}
@@ -49,7 +53,7 @@
         {{ form.quantity.errors }}
       </div>
       <div class="field-group">
-        <label class="field-label" for="{{ form.price.id_for_label }}">{{ form.price.label }}</label>
+        <label class="field-label" for="{{ form.price.id_for_label }}">{{ form.price.label }} (optional)</label>
         {{ form.price }}
         {{ form.price.errors }}
       </div>

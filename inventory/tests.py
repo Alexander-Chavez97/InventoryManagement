@@ -679,6 +679,32 @@ class OrderTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Add at least one item")
 
+    def test_edit_instead_returns_form_with_what_was_typed(self):
+        data = {
+            **self._header_data(),
+            **_order_formset_data([(self.item, 3)]),
+            "edit": "1",
+        }
+        response = self.client.post(reverse("inventory:order_new"), data)
+        self.assertContains(response, 'value="Acme Corp"')
+        self.assertContains(response, f'value="{self.item.pk}" selected')
+        self.assertContains(response, 'value="3"')
+        self.assertEqual(Order.objects.count(), 0)
+
+    def test_item_options_show_stock_and_split_repeated_models(self):
+        twin = Item.objects.create(
+            model_name="SHIP1",
+            subsubcategory=self.item.subsubcategory,
+            status="REPAIR",
+            quantity=2,
+        )
+        response = self.client.get(reverse("inventory:order_new"))
+        self.assertContains(response, "SHIP1 — 10 in stock · Active, Unassigned")
+        self.assertContains(response, "SHIP1 — 2 in stock · Pending Repair, Unassigned")
+        twin.delete()
+        response = self.client.get(reverse("inventory:order_new"))
+        self.assertContains(response, "SHIP1 — 10 in stock<")
+
     def test_item_detail_shows_order_history(self):
         data = {
             **self._header_data(),
