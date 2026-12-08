@@ -1,7 +1,7 @@
 <div id="intake-form">
   {% if item %}
   {% if merged %}
-  <p class="success">Added {{ merged_quantity }} more {{ item.model_name }} -- now {{ item.quantity }} total.</p>
+  <p class="success">Added {{ merged_quantity }} more {{ item.model_name }}. Now {{ item.quantity }} total.</p>
   {% else %}
   <p class="success">Recorded {{ item.display_name }}{% if item.photos.count %} with {{ item.photos.count }} photo{{ item.photos.count|pluralize }}{% endif %}.</p>
   {% endif %}
@@ -9,7 +9,7 @@
     {% if matched_pattern %}
     <p class="muted">New model "{{ item.model_name }}" added to the catalog (matches: {{ matched_pattern.label }}).</p>
     {% else %}
-    <p class="warning">Heads up -- "{{ item.model_name }}" doesn't match any known model format. Added to the catalog, flagged for review.</p>
+    <p class="warning">Heads up: "{{ item.model_name }}" doesn't match any known model format. Added to the catalog, flagged for review.</p>
     {% endif %}
   {% endif %}
   {% endif %}

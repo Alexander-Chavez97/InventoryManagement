@@ -21,6 +21,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
@@ -226,17 +227,17 @@ select {
 .intake-page { display: flex; flex-direction: column; gap: 20px; max-width: 720px; margin: 0 auto; }
 .intake-header p { margin: 0; }
 .intake-card { margin: 0; display: flex; flex-direction: column; gap: 18px; }
-.field-group { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; width: 100%; }
+.field-group { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.scan-status:empty { display: none; }
 .field-label { margin: 0; font-size: 14px; font-weight: 500; color: var(--ink); }
 .field-row { display: flex; gap: 16px; align-items: flex-start; width: 100%; }
 .field-row .field-group { flex: 1; }
-.intake-card #id_category, .intake-card #id_subcategory, .intake-card #id_subsubcategory { width: auto; min-width: 150px; }
-.intake-card #id_quantity { width: 90px; text-align: center; }
-.intake-card #id_price { width: 140px; }
-.intake-card #id_status { width: auto; min-width: 160px; }
-.intake-card #id_location { width: auto; min-width: 200px; }
+.intake-card form { display: flex; flex-direction: column; gap: 20px; }
+.intake-card .primary { align-self: flex-start; }
+.photo-block { padding-top: 20px; border-top: 1px solid var(--hairline); }
+.photo-block .muted { margin: 4px 0 0; }
 
-.serial-row, .photo-block { margin: 16px 0; }
+.serial-row { margin: 16px 0; }
 .scan-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .barcode-reader { margin-top: 12px; min-height: 220px; overflow: hidden; border-radius: var(--radius); background: var(--ink); }
 .photo-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-top: 12px; }
@@ -527,6 +528,10 @@ a.cell-strong:hover { color: var(--maroon); }
 
   .page-header, .hero, .split { flex-direction: column; align-items: stretch; }
   .page-actions > * { flex: 1; }
+  .field-row { flex-direction: column; gap: 20px; }
+  .intake-card { padding: 20px 16px; }
+  .intake-card .scan-actions { flex-direction: column; align-items: stretch; }
+  .intake-card .primary { align-self: stretch; }
 
   .stats { grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0; }
   .stat-card { padding: 12px 14px; }

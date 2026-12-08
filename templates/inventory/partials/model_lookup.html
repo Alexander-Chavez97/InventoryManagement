@@ -10,22 +10,22 @@
     {% endfor %}
   </ul>
   {% if not category %}
-  <p class="warning">These lots don't resolve to a single category automatically -- pick the right one below.</p>
+  <p class="warning">These lots don't resolve to a single category automatically — pick the right one below.</p>
   {% endif %}
 </div>
 {% elif model_name %}
-<p class="muted">New model -- nothing on record yet under "{{ model_name }}".</p>
+<p class="muted">New model — nothing on record yet under "{{ model_name }}".</p>
 {% endif %}
 
 {% if catalog_entry and not matches %}
 <div class="model-lookup-hit model-lookup-vendor">
   <p class="muted">
-    In the EPCOM catalog{% if catalog_entry.brand %} as a <strong>{{ catalog_entry.brand }}</strong>{% endif %}{% if catalog_entry.vendor_description %} -- {{ catalog_entry.vendor_description }}{% endif %}{% if catalog_entry.vendor_list_price %} (vendor list ${{ catalog_entry.vendor_list_price }}){% endif %}.
+    In the EPCOM catalog{% if catalog_entry.brand %} as a <strong>{{ catalog_entry.brand }}</strong>{% endif %}{% if catalog_entry.vendor_description %} — {{ catalog_entry.vendor_description }}{% endif %}{% if catalog_entry.vendor_list_price %} (vendor list ${{ catalog_entry.vendor_list_price }}){% endif %}.
   </p>
   {% if category_source == "vendor" %}
-  <p class="muted">Category suggested from the EPCOM catalog below -- not confirmed inventory, so double-check it.</p>
+  <p class="muted">Category suggested from the EPCOM catalog below — not confirmed inventory, so double-check it.</p>
   {% elif not category %}
-  <p class="muted">EPCOM doesn't map this one to one of our categories -- pick it by hand below.</p>
+  <p class="muted">EPCOM doesn't map this one to one of our categories — pick it by hand below.</p>
   {% endif %}
 </div>
 {% endif %}
