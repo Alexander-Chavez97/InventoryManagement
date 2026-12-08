@@ -253,8 +253,27 @@ def item_detail(request, pk):
             "form": form,
             "photo_form": photo_form,
             "split_form": SplitStatusForm(item=item),
+            "history": _status_history(item),
         },
     )
+
+
+def _status_history(item):
+    """Status history with readable labels ("Pending Review", not "REVIEW")."""
+    status_labels = dict(Item.STATUS_CHOICES)
+    return [
+        {
+            "old_label": (
+                status_labels.get(event.old_status, event.old_status)
+                if event.old_status
+                else "Created"
+            ),
+            "new_label": status_labels.get(event.new_status, event.new_status),
+            "changed_at": event.changed_at,
+            "changed_by": event.changed_by,
+        }
+        for event in item.status_history.all()
+    ]
 
 
 @login_required
@@ -268,24 +287,10 @@ def item_detail_panel(request, pk):
         ).prefetch_related("status_history__changed_by", "photos"),
         pk=pk,
     )
-    status_labels = dict(Item.STATUS_CHOICES)
-    history = [
-        {
-            "old_label": (
-                status_labels.get(event.old_status, event.old_status)
-                if event.old_status
-                else "Created"
-            ),
-            "new_label": status_labels.get(event.new_status, event.new_status),
-            "changed_at": event.changed_at,
-            "changed_by": event.changed_by,
-        }
-        for event in item.status_history.all()
-    ]
     return render(
         request,
         "inventory/partials/item_detail_panel.html",
-        {"item": item, "history": history},
+        {"item": item, "history": _status_history(item)},
     )
 
 

@@ -1,145 +1,154 @@
 {% extends "base.html" %}
-{% block title %} {{ item.model_name }}{%endblock%}
+{% block title %}{{ item.model_name }}{% endblock %}
 {% block content %}
-<p><a href="{% url 'inventory:item_list' %}">← Back to search</a></p>
-<section class="split">
-  <div class="card">
-    <p class="eyebrow">Item</p>
-    <h1 class="mono">{{ item.display_name }}</h1>
-    <dl class="meta">
-      <div>
-        <dt>Model name</dt>
-        <dd>{{ item.model_name }}</dd>
-      </div>
-      <div>
-        <dt>Quantity</dt>
-        <dd>{{ item.quantity }}</dd>
-      </div>
-      <div>
-        <dt>Price</dt>
-        <dd>{% if item.price is not None %}${{ item.price }}{% else %}—{% endif %}</dd>
-      </div>
-      <div>
-        <dt>Category</dt>
-        <dd>{{ item.category_path }}</dd>
-      </div>
-      <div>
-        <dt>Status</dt>
-        <dd>{{ item.get_status_display }}</dd>
-      </div>
-      <div>
-        <dt>Location</dt>
-        <dd>{{ item.location|default:"Unassigned" }}</dd>
-      </div>
-    </dl>
+<div class="item-page">
+  <a class="back-link" href="{% url 'inventory:item_list' %}">← Back to search</a>
+
+  <div class="page-header item-header">
+    <div>
+      <h1>{{ item.model_name }}</h1>
+      <p class="page-subtitle">{{ item.category_path }}</p>
+    </div>
+    <span class="badge status-{{ item.status|lower }}"><span class="badge-dot"></span>{{ item.get_status_display }}</span>
   </div>
 
-  <div class="card">
-    <h2>Edit item</h2>
-    <form method="post">
-      {% csrf_token %} {{ form.as_p }}
-      <button type="submit" class="primary">Save changes</button>
-    </form>
+  <dl class="summary item-summary">
+    <div><dt>Quantity</dt><dd>{{ item.quantity }} unit{{ item.quantity|pluralize }}</dd></div>
+    <div><dt>Unit price</dt><dd>{% if item.price is not None %}${{ item.price|floatformat:"2g" }}{% else %}—{% endif %}</dd></div>
+    <div><dt>Location</dt><dd>{{ item.location|default:"Unassigned" }}</dd></div>
+  </dl>
+
+  <div class="item-columns">
+    <div class="item-column">
+      <section class="card intake-card" aria-labelledby="edit-heading">
+        <h2 id="edit-heading">Edit item</h2>
+        <form method="post">
+          {% csrf_token %}
+          {{ form.non_field_errors }}
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label" for="{{ form.quantity.id_for_label }}">{{ form.quantity.label }}</label>
+              {{ form.quantity }}
+              {{ form.quantity.errors }}
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="{{ form.price.id_for_label }}">{{ form.price.label }} (optional)</label>
+              {{ form.price }}
+              {{ form.price.errors }}
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label" for="{{ form.status.id_for_label }}">{{ form.status.label }}</label>
+              {{ form.status }}
+              {{ form.status.errors }}
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="{{ form.location.id_for_label }}">{{ form.location.label }}</label>
+              {{ form.location }}
+              {{ form.location.errors }}
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }} (optional)</label>
+            {{ form.notes }}
+            {{ form.notes.errors }}
+          </div>
+          <button type="submit" class="primary">Save changes</button>
+        </form>
+      </section>
+
+      <section class="card intake-card" aria-labelledby="split-heading">
+        <div>
+          <h2 id="split-heading">Move some to another status</h2>
+          <p class="muted">Only the quantity you enter moves. The rest stays {{ item.get_status_display }}.</p>
+        </div>
+        <form method="post" action="{% url 'inventory:item_split_status' item.pk %}">
+          {% csrf_token %}
+          {{ split_form.non_field_errors }}
+          <div class="field-row split-row">
+            <div class="field-group">
+              <label class="field-label" for="{{ split_form.quantity.id_for_label }}">{{ split_form.quantity.label }}</label>
+              {{ split_form.quantity }}
+              {{ split_form.quantity.errors }}
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="{{ split_form.status.id_for_label }}">{{ split_form.status.label }}</label>
+              {{ split_form.status }}
+              {{ split_form.status.errors }}
+            </div>
+            <button type="submit" class="secondary">Move</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <div class="item-column">
+      <section class="card intake-card" aria-labelledby="photos-heading">
+        <h2 id="photos-heading">Photos</h2>
+        {% if item.photos.all %}
+        <div class="photo-gallery">
+          {% for photo in item.photos.all %}
+          <figure>
+            <img src="{{ photo.image.url }}" alt="{{ photo.get_kind_display }} photo of {{ item.model_name }}" />
+            <figcaption class="muted">{{ photo.get_kind_display }} · {{ photo.uploaded_at|date:"M j, Y" }}</figcaption>
+          </figure>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="muted">No photos yet.</p>
+        {% endif %}
+        <form method="post" enctype="multipart/form-data" class="photo-upload">
+          {% csrf_token %}
+          <input type="hidden" name="intent" value="photos" />
+          {{ photo_form.non_field_errors }}
+          <div class="field-group">
+            <label class="field-label" for="{{ photo_form.kind.id_for_label }}">Photo type</label>
+            {{ photo_form.kind }}
+          </div>
+          <div class="scan-actions">
+            <label class="secondary file-button">Take or choose photos {{ photo_form.photos }}</label>
+            <button type="submit" class="primary">Add photos</button>
+          </div>
+          {{ photo_form.photos.errors }}
+        </form>
+      </section>
+
+      <section class="card intake-card" aria-labelledby="history-heading">
+        <h2 id="history-heading">Status history</h2>
+        {% if history %}
+        <ol class="timeline">
+          {% for event in history %}
+          <li>
+            <strong>{{ event.old_label }} → {{ event.new_label }}</strong>
+            <span class="muted">{{ event.changed_at|date:"M j, Y, g:i A" }}{% if event.changed_by %} · {{ event.changed_by.username }}{% endif %}</span>
+          </li>
+          {% endfor %}
+        </ol>
+        {% else %}
+        <p class="muted">No history yet.</p>
+        {% endif %}
+      </section>
+
+      <section class="card intake-card" aria-labelledby="orders-heading">
+        <h2 id="orders-heading">Sent in orders</h2>
+        {% if item.order_lines.all %}
+        <ol class="timeline">
+          {% for line in item.order_lines.all %}
+          <li>
+            <strong>{{ line.quantity_shipped }} sent to {{ line.order.client_name }}</strong>
+            <span class="muted">
+              {{ line.order.created_at|date:"M j, Y" }}{% if line.order.job_reference %} · {{ line.order.job_reference }}{% endif %}
+              · <a class="order-link" href="{% url 'inventory:order_detail' line.order.pk %}">{{ line.order.order_number }}</a>
+            </span>
+          </li>
+          {% endfor %}
+        </ol>
+        {% else %}
+        <p class="muted">Never included in an order.</p>
+        {% endif %}
+      </section>
+    </div>
   </div>
-</section>
-
-<section class="card">
-  <h2>Move some to a different status</h2>
-  <p class="muted">Only the quantity you enter moves -- the rest stays {{ item.get_status_display }}.</p>
-  <form method="post" action="{% url 'inventory:item_split_status' item.pk %}">
-    {% csrf_token %}
-    {{ split_form.non_field_errors }}
-    <p>
-      <label for="{{ split_form.quantity.id_for_label }}">{{ split_form.quantity.label }}</label>
-      {{ split_form.quantity }}
-      {{ split_form.quantity.errors }}
-    </p>
-    <p>
-      <label for="{{ split_form.status.id_for_label }}">{{ split_form.status.label }}</label>
-      {{ split_form.status }}
-      {{ split_form.status.errors }}
-    </p>
-    <button type="submit" class="secondary">Move</button>
-  </form>
-</section>
-
-<section class="card">
-  <h2>Photos</h2>
-  {% if item.photos.all %}
-  <div class="photo-gallery">
-    {% for photo in item.photos.all %}
-    <figure>
-      <img
-        class="item-photo"
-        src="{{ photo.image.url }}"
-        alt="{{ photo.get_kind_display }} photo of {{ item.model_name }}"
-      />
-      <figcaption class="muted">
-        {{ photo.get_kind_display }} · {{ photo.uploaded_at }}
-      </figcaption>
-    </figure>
-    {% endfor %}
-  </div>
-  {% else %}
-  <p class="muted">No photos yet.</p>
-  {% endif %}
-  <form method="post" enctype="multipart/form-data" class="photo-upload">
-    {% csrf_token %}
-    <input type="hidden" name="intent" value="photos" />
-    {{ photo_form.non_field_errors }}
-    <p>
-      <label for="{{ photo_form.kind.id_for_label }}">Kind</label>
-      {{ photo_form.kind }}
-    </p>
-    <p>
-      <label class="secondary file-button">
-        Take or upload photos {{ photo_form.photos }}
-      </label>
-      {{ photo_form.photos.errors }}
-    </p>
-    <button type="submit" class="primary">Add photos</button>
-  </form>
-</section>
-
-<section class="card">
-  <h2>Status history</h2>
-  {% if item.status_history.all %}
-  <ol class="history">
-    {% for event in item.status_history.all %}
-    <li>
-      <strong
-        >{{ event.old_status|default:"Created" }} → {{ event.new_status
-        }}</strong
-      >
-      <span class="muted">
-        {{ event.changed_at }} {% if event.changed_by %} · {{
-        event.changed_by.username }}{% endif %}
-      </span>
-    </li>
-    {% endfor %}
-  </ol>
-  {% else %}
-  <p class="muted">No history yet.</p>
-  {% endif %}
-</section>
-
-<section class="card">
-  <h2>Sent in orders</h2>
-  {% if item.order_lines.all %}
-  <ol class="history">
-    {% for line in item.order_lines.all %}
-    <li>
-      <strong>{{ line.quantity_shipped }} sent to {{ line.order.client_name }}</strong>
-      <span class="muted">
-        {{ line.order.created_at }}
-        {% if line.order.job_reference %} · {{ line.order.job_reference }}{% endif %}
-        · <a href="{% url 'inventory:order_detail' line.order.pk %}">view order</a>
-      </span>
-    </li>
-    {% endfor %}
-  </ol>
-  {% else %}
-  <p class="muted">Never included in an order.</p>
-  {% endif %}
-</section>
+</div>
 {% endblock %}

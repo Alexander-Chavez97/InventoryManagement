@@ -33,7 +33,7 @@
         </div>
       </div>
       <nav class="app-nav" aria-label="Inventory sections">
-        <a class="nav-pill{% if url_name == 'item_list' %} active{% endif %}" href="{% url 'inventory:item_list' %}"{% if url_name == 'item_list' %} aria-current="page"{% endif %}>Search</a>
+        <a class="nav-pill{% if url_name == 'item_list' or url_name == 'item_detail' %} active{% endif %}" href="{% url 'inventory:item_list' %}"{% if url_name == 'item_list' %} aria-current="page"{% endif %}>Search</a>
         <a class="nav-pill{% if url_name == 'intake' %} active{% endif %}" href="{% url 'inventory:intake' %}"{% if url_name == 'intake' %} aria-current="page"{% endif %}>Scanner intake</a>
         <a class="nav-pill{% if url_name == 'order_list' or url_name == 'order_new' or url_name == 'order_detail' %} active{% endif %}" href="{% url 'inventory:order_list' %}"{% if url_name == 'order_list' %} aria-current="page"{% endif %}>Orders</a>
         {% if user.is_staff %}

@@ -1,8 +1,17 @@
-{% extends "base.html" %} {% block content %}
-<h1>Add Supervisor account</h1>
-<p class="muted">Supervisor accounts get full day-to-day access -- intake, orders, search -- never Django admin or the ability to create other accounts. Owner accounts aren't created here.</p>
-<form method="post">
-  {% csrf_token %} {{ form.as_p }}
-  <button type="submit">Create Supervisor account</button>
-</form>
+{% extends "base.html" %}
+{% block title %}Add supervisor{% endblock %}
+{% block content %}
+<div class="intake-page">
+  <div class="intake-header">
+    <h1>Add supervisor</h1>
+    <p class="page-subtitle">Supervisors get full day-to-day access: intake, orders and search. They can't open the admin or create other accounts. Owner accounts aren't created here.</p>
+  </div>
+  <section class="card intake-card">
+    <form method="post">
+      {% csrf_token %}
+      {% include "inventory/partials/form_fields.html" %}
+      <button type="submit" class="primary">Create supervisor account</button>
+    </form>
+  </section>
+</div>
 {% endblock %}
