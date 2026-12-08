@@ -1,64 +1,73 @@
 {% extends "base.html" %}
 {% block title %}Review order{% endblock %}
 {% block content %}
-<section class="card">
-  <p class="eyebrow">Review -- nothing has happened yet</p>
-  <h1>Confirm this order?</h1>
-  <p class="muted">
-    Confirming will deduct these quantities from inventory and email
-    <strong>{{ client_email }}</strong> a notice of what shipped. Nothing is
-    saved or sent unless you confirm below.
-  </p>
+<div class="intake-page">
+  <section class="card intake-card">
+    <p><span class="badge status-review">Review — nothing has happened yet</span></p>
+    <h1>Confirm this order?</h1>
+    <p class="page-subtitle">
+      Confirming deducts these quantities from inventory and emails
+      <strong>{{ client_email }}</strong> a notice of what shipped. Nothing is
+      saved or sent unless you confirm below.
+    </p>
 
-  <dl class="meta">
-    <div>
-      <dt>Client</dt>
-      <dd>{{ client_name }}</dd>
-    </div>
-    <div>
-      <dt>Client email</dt>
-      <dd>{{ client_email }}</dd>
-    </div>
-    {% if job_reference %}
-    <div>
-      <dt>Job reference</dt>
-      <dd>{{ job_reference }}</dd>
-    </div>
-    {% endif %}
-  </dl>
-  {% if notes %}<p><strong>Notes:</strong> {{ notes }}</p>{% endif %}
+    <dl class="summary">
+      <div>
+        <dt>Client</dt>
+        <dd>{{ client_name }}</dd>
+      </div>
+      <div>
+        <dt>Client email</dt>
+        <dd>{{ client_email }}</dd>
+      </div>
+      {% if job_reference %}
+      <div>
+        <dt>Job reference</dt>
+        <dd>{{ job_reference }}</dd>
+      </div>
+      {% endif %}
+      {% if notes %}
+      <div class="summary-wide">
+        <dt>Notes</dt>
+        <dd>{{ notes }}</dd>
+      </div>
+      {% endif %}
+    </dl>
 
-  <table class="inventory-table">
-    <thead>
-      <tr>
-        <th>Item</th>
-        <th>Category</th>
-        <th>Qty shipping</th>
-        <th>Remaining after</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for item, qty, remaining in lines %}
-      <tr>
-        <td data-label="Item" class="mono">{{ item.model_name }}</td>
-        <td data-label="Category">{{ item.category_path }}</td>
-        <td data-label="Qty shipping">{{ qty }}</td>
-        <td data-label="Remaining after">{{ remaining }}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+    <div class="table-frame">
+      <table class="inventory-table review-table">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Category</th>
+            <th class="cell-right">Qty shipping</th>
+            <th class="cell-right">Remaining after</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item, qty, remaining in lines %}
+          <tr>
+            <td data-label="Item" class="cell-strong nowrap">{{ item.model_name }}</td>
+            <td data-label="Category" class="cell-muted">{{ item.category_path }}</td>
+            <td data-label="Qty shipping" class="cell-strong cell-right">{{ qty }}</td>
+            <td data-label="Remaining after" class="cell-right">{{ remaining }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
 
-  <div class="scan-actions">
-    <a class="secondary" href="{% url 'inventory:order_new' %}">Edit instead</a>
-    <form method="post" action="{% url 'inventory:order_new' %}">
-      {% csrf_token %}
-      {% for key, value in hidden_fields %}
-      <input type="hidden" name="{{ key }}" value="{{ value }}" />
-      {% endfor %}
-      <input type="hidden" name="confirm" value="1" />
-      <button type="submit" class="primary">Confirm &amp; send</button>
-    </form>
-  </div>
-</section>
+    <div class="form-actions">
+      <a class="secondary" href="{% url 'inventory:order_new' %}">Edit instead</a>
+      <form method="post" action="{% url 'inventory:order_new' %}">
+        {% csrf_token %}
+        {% for key, value in hidden_fields %}
+        <input type="hidden" name="{{ key }}" value="{{ value }}" />
+        {% endfor %}
+        <input type="hidden" name="confirm" value="1" />
+        <button type="submit" class="primary">Confirm &amp; send</button>
+      </form>
+    </div>
+  </section>
+</div>
 {% endblock %}

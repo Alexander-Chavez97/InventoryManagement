@@ -1,12 +1,28 @@
 {% extends "base.html" %}
-{% block title %}Sign in · Inventory{% endblock %}
+{% load static %}
+{% block title %}Sign in{% endblock %}
 {% block content %}
 <section class="card auth-card">
-  <h1>Sign in</h1>
-  <p class="muted">Staff accounts only. Inventory is not public.</p>
+  <img class="brand-logo" src="{% static 'img/logo.png' %}" width="169" height="44" alt="Novastar Communications" />
+  <div>
+    <h1>Sign in to Inventory</h1>
+    <p class="page-subtitle">Staff accounts only. Inventory isn't public.</p>
+  </div>
   <form method="post">
     {% csrf_token %}
-    {{ form.as_p }}
+    {% if form.non_field_errors %}
+    <div class="form-error" role="alert">{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>
+    {% endif %}
+    <div class="field-group">
+      <label class="field-label" for="{{ form.username.id_for_label }}">Username</label>
+      {{ form.username }}
+      {{ form.username.errors }}
+    </div>
+    <div class="field-group">
+      <label class="field-label" for="{{ form.password.id_for_label }}">Password</label>
+      {{ form.password }}
+      {{ form.password.errors }}
+    </div>
     <button type="submit" class="primary">Sign in</button>
   </form>
 </section>

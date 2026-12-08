@@ -127,7 +127,7 @@ h3 { font-weight: 600; }
   padding: 32px 24px 48px;
 }
 .page:focus { outline: none; }
-.page--signed-out { max-width: 480px; padding-top: 10vh; }
+.page--signed-out { max-width: none; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding-top: 24px; }
 
 /* ---------- Page header ---------- */
 
@@ -222,6 +222,14 @@ select {
   margin: 16px 0;
 }
 .auth-card { max-width: 640px; margin-left: auto; margin-right: auto; }
+body:has(.page--signed-out) { background: var(--band); }
+.page--signed-out .auth-card { max-width: 420px; margin: 0 auto; padding: 28px 24px; display: flex; flex-direction: column; gap: 20px; }
+.page--signed-out .auth-card h1 { font-size: 22px; }
+.page--signed-out .auth-card .brand-logo { align-self: flex-start; width: auto; }
+.page--signed-out .auth-card form { display: flex; flex-direction: column; gap: 16px; margin: 0; }
+.page--signed-out .auth-card .primary { width: 100%; margin-top: 4px; }
+.form-error { padding: 12px 14px; border-radius: var(--radius); background: #f6e6e6; color: var(--maroon); font-size: 14px; font-weight: 500; }
+.form-error p { margin: 0; }
 
 /* ---------- Intake (restyled in its own step) ---------- */
 
