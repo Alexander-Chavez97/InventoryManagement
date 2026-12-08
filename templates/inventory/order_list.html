@@ -1,28 +1,44 @@
 {% extends "base.html" %}
 {% block title %}Orders{% endblock %}
 {% block content %}
-<section class="hero">
+<div class="page-header">
   <div>
     <h1>Orders</h1>
-    <p class="muted">Everything sent out to clients/jobs so far.</p>
+    <p class="page-subtitle">Everything sent out to clients and jobs so far.</p>
   </div>
-  <a class="primary" href="{% url 'inventory:order_new' %}">New order</a>
-</section>
+  <div class="page-actions">
+    <button type="submit" form="order-filter-form" formaction="{% url 'inventory:order_export' %}" class="secondary" title="Export the orders currently matching these filters">Export .xlsx</button>
+    <a class="primary" href="{% url 'inventory:order_new' %}">New order</a>
+  </div>
+</div>
 
 <form
   id="order-filter-form"
-  class="filters"
+  class="filters order-filters"
   method="get"
+  role="search"
   hx-get="{% url 'inventory:order_list' %}"
   hx-target="#order-results"
   hx-swap="innerHTML"
   hx-trigger="input delay:200ms, change"
 >
-  {{ filter_form.q }}
-  {{ filter_form.model }}
-  {{ filter_form.min_items }}
-  {{ filter_form.max_items }}
-  <button type="submit" formaction="{% url 'inventory:order_export' %}" class="secondary" title="Export the orders currently matching these filters">Export .xlsx</button>
+  <div class="search-field">
+    <label class="visually-hidden" for="{{ filter_form.q.id_for_label }}">Search orders</label>
+    <svg class="search-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.75" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="m13 13 4.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+    {{ filter_form.q }}
+  </div>
+  <div>
+    <label class="visually-hidden" for="{{ filter_form.model.id_for_label }}">{{ filter_form.model.label }}</label>
+    {{ filter_form.model }}
+  </div>
+  <div>
+    <label class="visually-hidden" for="{{ filter_form.min_items.id_for_label }}">{{ filter_form.min_items.label }}</label>
+    {{ filter_form.min_items }}
+  </div>
+  <div>
+    <label class="visually-hidden" for="{{ filter_form.max_items.id_for_label }}">{{ filter_form.max_items.label }}</label>
+    {{ filter_form.max_items }}
+  </div>
 </form>
 {{ filter_form.non_field_errors }}
 

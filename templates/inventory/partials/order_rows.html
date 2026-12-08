@@ -1,20 +1,20 @@
 {% if orders %}
 <div class="table-frame">
-<table class="inventory-table">
+<table class="inventory-table order-table">
   <thead>
     <tr>
       <th>Order #</th>
       <th>Date</th>
       <th>Client</th>
       <th>Job reference</th>
-      <th>Items</th>
+      <th class="cell-right">Items</th>
       <th>Email</th>
     </tr>
   </thead>
   <tbody>
     {% for order in orders %}
     <tr>
-      <td data-label="Order #"><a class="cell-strong" href="{% url 'inventory:order_detail' order.pk %}">{{ order.order_number }}</a></td>
+      <td data-label="Order #"><a class="order-link" href="{% url 'inventory:order_detail' order.pk %}">{{ order.order_number }}</a></td>
       <td data-label="Date" class="cell-muted">{{ order.created_at|date:"M j, Y" }}</td>
       <td data-label="Client" class="cell-strong">{{ order.client_name }}</td>
       <td data-label="Job reference" class="cell-muted">{{ order.job_reference|default:"—" }}</td>

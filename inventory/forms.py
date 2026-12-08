@@ -256,7 +256,7 @@ class OrderFilterForm(forms.Form):
         required=False,
         widget=forms.TextInput(
             attrs={
-                "placeholder": "Search order #, client, or email",
+                "placeholder": "Search client, order # or email",
                 "autocomplete": "off",
                 "class": "scan-input",
             }
@@ -265,19 +265,19 @@ class OrderFilterForm(forms.Form):
     model = forms.CharField(
         required=False,
         label="Model",
-        widget=forms.TextInput(attrs={"placeholder": "Item model name"}),
+        widget=forms.TextInput(attrs={"placeholder": "Item model"}),
     )
     min_items = forms.IntegerField(
         required=False,
         min_value=0,
         label="Min items",
-        widget=forms.NumberInput(attrs={"placeholder": "Min"}),
+        widget=forms.NumberInput(attrs={"placeholder": "Min items"}),
     )
     max_items = forms.IntegerField(
         required=False,
         min_value=0,
         label="Max items",
-        widget=forms.NumberInput(attrs={"placeholder": "Max"}),
+        widget=forms.NumberInput(attrs={"placeholder": "Max items"}),
     )
 
     def clean(self):
