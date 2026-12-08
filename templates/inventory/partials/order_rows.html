@@ -1,19 +1,20 @@
 {% if orders %}
-<table class="inventory-table">
+<div class="table-frame">
+<table class="inventory-table order-table">
   <thead>
     <tr>
       <th>Order #</th>
       <th>Date</th>
       <th>Client</th>
       <th>Job reference</th>
-      <th>Items</th>
+      <th class="cell-right">Items</th>
       <th>Email</th>
     </tr>
   </thead>
   <tbody>
     {% for order in orders %}
     <tr>
-      <td data-label="Order #"><a class="cell-strong" href="{% url 'inventory:order_detail' order.pk %}">{{ order.order_number }}</a></td>
+      <td data-label="Order #"><a class="order-link" href="{% url 'inventory:order_detail' order.pk %}">{{ order.order_number }}</a></td>
       <td data-label="Date" class="cell-muted">{{ order.created_at|date:"M j, Y" }}</td>
       <td data-label="Client" class="cell-strong">{{ order.client_name }}</td>
       <td data-label="Job reference" class="cell-muted">{{ order.job_reference|default:"—" }}</td>
@@ -29,26 +30,14 @@
     {% endfor %}
   </tbody>
 </table>
+</div>
 
-{% if paginator and paginator.num_pages > 1 %}
-<nav class="pagination" aria-label="Pagination">
-  {% if page_obj.has_previous %}
-  <a href="?page={{ page_obj.previous_page_number }}"
-     hx-get="{% url 'inventory:order_list' %}?page={{ page_obj.previous_page_number }}"
-     hx-target="#order-results"
-     hx-swap="innerHTML"
-     hx-include="#order-filter-form">&larr; Prev</a>
-  {% endif %}
-  <span class="page-info">Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
-  {% if page_obj.has_next %}
-  <a href="?page={{ page_obj.next_page_number }}"
-     hx-get="{% url 'inventory:order_list' %}?page={{ page_obj.next_page_number }}"
-     hx-target="#order-results"
-     hx-swap="innerHTML"
-     hx-include="#order-filter-form">Next &rarr;</a>
-  {% endif %}
-</nav>
-{% endif %}
+{% url 'inventory:order_list' as list_url %}
+{% include "inventory/partials/pagination.html" with list_url=list_url target="#order-results" form="#order-filter-form" %}
 {% else %}
-<p class="empty">No orders match this search.</p>
+<div class="table-frame empty-state">
+  <h2>No orders match these filters</h2>
+  <p>Try a different client, order number or model.</p>
+  <a class="secondary" href="{% url 'inventory:order_list' %}">Clear all filters</a>
+</div>
 {% endif %}

@@ -35,8 +35,11 @@
       box.replaceChildren();
       for (const file of photos.files) {
         const img = document.createElement("img");
-        img.src = URL.createObjectURL(file);
         img.alt = file.name;
+        // data: URL, not blob: -- the server's CSP only allows data: images.
+        const reader = new FileReader();
+        reader.onload = () => { img.src = reader.result; };
+        reader.readAsDataURL(file);
         box.appendChild(img);
       }
     },
@@ -101,4 +104,8 @@
 
   window.InventoryIntake = InventoryIntake;
   document.addEventListener("DOMContentLoaded", () => InventoryIntake.bind());
+  // Re-bind the scan and photo buttons after each save swaps in a fresh form.
+  document.addEventListener("htmx:load", (e) => {
+    if (e.target.id === "intake-form") InventoryIntake.bind();
+  });
 })();

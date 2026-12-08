@@ -1,0 +1,29 @@
+{% comment %}
+Shared footer for paginated lists. Needs list_url, target (results container
+selector) and form (filter form selector) from the include.
+{% endcomment %}
+<div class="results-footer">
+  <p class="results-count">Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ paginator.count|floatformat:"g" }}</p>
+  {% if paginator.num_pages > 1 %}
+  <nav class="pagination" aria-label="Pagination">
+    {% if page_obj.has_previous %}
+    <a class="page-step" href="?page={{ page_obj.previous_page_number }}"
+       hx-get="{{ list_url }}?page={{ page_obj.previous_page_number }}" hx-target="{{ target }}" hx-swap="innerHTML" hx-include="{{ form }}">Previous</a>
+    {% endif %}
+    <span class="page-info">Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+    <ul class="page-numbers">
+      {% for n in page_range %}
+      <li>
+        {% if n == paginator.ELLIPSIS %}<span class="page-gap" aria-hidden="true">…</span>
+        {% elif n == page_obj.number %}<span class="page-num" aria-current="page">{{ n }}</span>
+        {% else %}<a class="page-num" href="?page={{ n }}" hx-get="{{ list_url }}?page={{ n }}" hx-target="{{ target }}" hx-swap="innerHTML" hx-include="{{ form }}" aria-label="Page {{ n }}">{{ n }}</a>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% if page_obj.has_next %}
+    <a class="page-step" href="?page={{ page_obj.next_page_number }}"
+       hx-get="{{ list_url }}?page={{ page_obj.next_page_number }}" hx-target="{{ target }}" hx-swap="innerHTML" hx-include="{{ form }}">Next</a>
+    {% endif %}
+  </nav>
+  {% endif %}
+</div>
