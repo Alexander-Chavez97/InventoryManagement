@@ -3,25 +3,31 @@
 
 {% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:"Novastar IMS Admin" }}{% endblock %}
 
+{# The rest of the IMS is light-only, so the admin's dark theme and its toggle are left out. #}
+{% block dark-mode-vars %}{% endblock %}
+
 {% block extrastyle %}
   {{ block.super }}
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@1,700&family=Inter:wght@400;500;600;700&display=swap"
-    rel="stylesheet"
-  />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="{% static 'css/admin-theme.css' %}" />
 {% endblock %}
 
 {% block branding %}
 <div id="site-name">
   <a href="{% url 'admin:index' %}" class="novastar-admin-brand">
-    <span class="novastar-admin-brand-title">NOVASTAR</span>
-    <span class="novastar-admin-brand-sub">{{ site_header|default:"Admin" }}</span>
+    <img src="{% static 'img/logo.png' %}" width="139" height="36" alt="Novastar Communications" />
+    <span class="novastar-admin-tag">Admin</span>
   </a>
 </div>
-<a href="{% url 'inventory:item_list' %}" class="novastar-admin-back">&larr; Back to Inventory</a>
+<a href="{% url 'inventory:item_list' %}" class="novastar-admin-back">← Back to Inventory</a>
+{% endblock %}
+
+{% block extrahead %}
+  {{ block.super }}
+  <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}" />
+  <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}" />
 {% endblock %}
 
 {% block nav-global %}{% endblock %}

@@ -662,6 +662,15 @@ def order_new(request):
         formset = OrderLineFormSet(request.POST, prefix="line")
         is_confirm = request.POST.get("confirm") == "1"
 
+        if request.POST.get("edit") == "1":
+            # "Edit instead" on the review page: back to the form with
+            # everything the user typed, nothing saved.
+            return render(
+                request,
+                "inventory/order_form.html",
+                {"header_form": header_form, "formset": formset},
+            )
+
         if header_form.is_valid() and formset.is_valid():
             lines = [
                 (form.cleaned_data["item"], form.cleaned_data["quantity_shipped"])

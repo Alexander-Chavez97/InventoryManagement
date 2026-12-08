@@ -10,7 +10,7 @@
       </div>
       <div class="page-actions">
         <button type="submit" form="filter-form" formaction="{% url 'inventory:item_export' %}" class="secondary" title="Export the items currently matching these filters">Export .xlsx</button>
-        <a class="primary" href="{% url 'inventory:intake' %}">New intake</a>
+        <a class="primary" href="{% url 'inventory:intake' %}">Add item</a>
       </div>
     </div>
 
@@ -27,16 +27,16 @@
       hx-trigger="input delay:200ms, change"
     >
       <div class="search-field">
-        <label class="visually-hidden" for="{{ filter_form.q.id_for_label }}">Search model name</label>
+        <label class="filter-label" for="{{ filter_form.q.id_for_label }}">Search</label>
         <svg class="search-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.75" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="m13 13 4.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
         {{ filter_form.q }}
       </div>
       <div>
-        <label class="visually-hidden" for="{{ filter_form.status.id_for_label }}">Status</label>
+        <label class="filter-label" for="{{ filter_form.status.id_for_label }}">Status</label>
         {{ filter_form.status }}
       </div>
       <div>
-        <label class="visually-hidden" for="{{ filter_form.category.id_for_label }}">Category</label>
+        <label class="filter-label" for="{{ filter_form.category.id_for_label }}">Category</label>
         {{ filter_form.category }}
       </div>
       <label class="check-label">{{ filter_form.include_out_of_stock }} Include out of stock</label>
@@ -53,4 +53,36 @@
     </div>
   </aside>
 </div>
+{% endblock %}
+{% block extra_js %}
+<script>
+  // Slide-over (under 1440px): focus moves into the panel, Tab stays inside,
+  // Escape closes, and focus returns to the row that opened it.
+  (function () {
+    var panel = document.getElementById("item-detail-panel");
+    var lastRow = null;
+    function overlayOpen() {
+      return getComputedStyle(panel).position === "fixed" && panel.querySelector(".detail-title");
+    }
+    document.body.addEventListener("htmx:afterSwap", function (e) {
+      if (e.detail.target.id !== "item-detail-content") return;
+      if (panel.querySelector(".detail-title")) {
+        lastRow = e.detail.requestConfig.elt.closest("tr") || lastRow;
+        if (overlayOpen()) panel.querySelector(".detail-panel-close").focus();
+      } else if (lastRow && document.contains(lastRow)) {
+        lastRow.focus();
+      }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (!overlayOpen()) return;
+      if (e.key === "Escape") { panel.querySelector(".detail-panel-close").click(); return; }
+      if (e.key !== "Tab") return;
+      var f = panel.querySelectorAll('a[href], button, input, select, textarea, [tabindex="0"]');
+      var first = f[0], last = f[f.length - 1];
+      if (!panel.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+  })();
+</script>
 {% endblock %}

@@ -58,13 +58,13 @@ class ScannerIntakeForm(forms.ModelForm):
                     "autofocus": True,
                     "autocomplete": "off",
                     "inputmode": "text",
-                    "placeholder": "Scan barcode or type model name",
+                    "placeholder": "e.g. Axis Q6135-LE",
                     "class": "scan-input",
                     "list": "model-name-suggestions",
                 }
             ),
             "quantity": forms.NumberInput(attrs={"min": 0, "inputmode": "numeric"}),
-            "price": forms.NumberInput(attrs={"min": 0, "step": "0.01", "placeholder": "Optional"}),
+            "price": forms.NumberInput(attrs={"min": 0, "step": "0.01", "placeholder": "0.00"}),
             "notes": forms.Textarea(attrs={"rows": 3}),
         }
 
@@ -145,7 +145,7 @@ class StatusChangeForm(forms.ModelForm):
         fields = ["quantity", "price", "status", "location", "notes"]
         widgets = {
             "quantity": forms.NumberInput(attrs={"min": 0, "inputmode": "numeric"}),
-            "price": forms.NumberInput(attrs={"min": 0, "step": "0.01", "placeholder": "Optional"}),
+            "price": forms.NumberInput(attrs={"min": 0, "step": "0.01", "placeholder": "0.00"}),
             "notes": forms.Textarea(attrs={"rows": 3}),
         }
 
@@ -202,7 +202,7 @@ class ItemFilterForm(forms.Form):
         required=False,
         widget=forms.TextInput(
             attrs={
-                "placeholder": "Search model name",
+                "placeholder": "e.g. APX8000",
                 "autocomplete": "off",
                 "class": "scan-input",
             }
@@ -244,9 +244,9 @@ class OrderHeaderForm(forms.ModelForm):
             "client_email": "Client email",
         }
         widgets = {
-            "client_name": forms.TextInput(attrs={"placeholder": "Who this is going to"}),
-            "client_email": forms.EmailInput(attrs={"placeholder": "Where to send the order notice"}),
-            "job_reference": forms.TextInput(attrs={"placeholder": "PO number, job name, etc."}),
+            "client_name": forms.TextInput(attrs={"placeholder": "e.g. Gateway Logistics"}),
+            "client_email": forms.EmailInput(attrs={"placeholder": "name@company.com"}),
+            "job_reference": forms.TextInput(attrs={"placeholder": "e.g. PO 4471 or Dock 4 access control"}),
             "notes": forms.Textarea(attrs={"rows": 3}),
         }
 
@@ -256,7 +256,7 @@ class OrderFilterForm(forms.Form):
         required=False,
         widget=forms.TextInput(
             attrs={
-                "placeholder": "Search client, order # or email",
+                "placeholder": "Client, order # or email",
                 "autocomplete": "off",
                 "class": "scan-input",
             }
@@ -265,19 +265,19 @@ class OrderFilterForm(forms.Form):
     model = forms.CharField(
         required=False,
         label="Model",
-        widget=forms.TextInput(attrs={"placeholder": "Item model"}),
+        widget=forms.TextInput(attrs={"placeholder": "e.g. APX8000"}),
     )
     min_items = forms.IntegerField(
         required=False,
         min_value=0,
         label="Min items",
-        widget=forms.NumberInput(attrs={"placeholder": "Min items"}),
+        widget=forms.NumberInput(attrs={"placeholder": "0"}),
     )
     max_items = forms.IntegerField(
         required=False,
         min_value=0,
         label="Max items",
-        widget=forms.NumberInput(attrs={"placeholder": "Max items"}),
+        widget=forms.NumberInput(attrs={"placeholder": "Any"}),
     )
 
     def clean(self):
@@ -311,6 +311,15 @@ class ItemQuantitySelect(forms.Select):
         return option
 
 
+def _order_item_label(item, repeated_names):
+    """"Axis M3010-V — 5 in stock". When the same model sits in more than one
+    lot, add status and location so the right lot gets picked."""
+    label = f"{item.model_name} — {item.quantity} in stock"
+    if item.model_name in repeated_names:
+        label += f" · {item.get_status_display()}, {item.location or 'Unassigned'}"
+    return label
+
+
 class OrderLineForm(forms.Form):
     """One row: an item and how much of it is going out. An entirely blank
     row (no item picked) is treated as unused, not an error -- this lets the
@@ -331,9 +340,13 @@ class OrderLineForm(forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["item"].widget.quantities = {
-            item.pk: item.quantity for item in self.fields["item"].queryset
-        }
+        field = self.fields["item"]
+        field.queryset = field.queryset.select_related("location")
+        items = list(field.queryset)
+        field.widget.quantities = {item.pk: item.quantity for item in items}
+        names = [item.model_name for item in items]
+        repeated = {name for name in names if names.count(name) > 1}
+        field.label_from_instance = lambda item: _order_item_label(item, repeated)
 
     def is_blank(self):
         data = getattr(self, "cleaned_data", None) or {}

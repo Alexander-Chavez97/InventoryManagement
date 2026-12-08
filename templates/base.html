@@ -9,8 +9,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}" />
+    <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}" />
     <link rel="stylesheet" href="{% static 'css/app.css' %}" />
     <script src="{% static 'js/htmx.min.js' %}" defer></script>
+    <script src="{% static 'js/forms.js' %}" defer></script>
   </head>
   <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
     <a class="skip-link" href="#main">Skip to main content</a>
@@ -55,6 +58,14 @@
       {% endif %}
       {% block content %}{% endblock %}
     </main>
+    <script>
+      // "/" jumps to the page's search box (list pages), unless already typing.
+      document.addEventListener("keydown", function (e) {
+        if (e.key !== "/" || e.target.closest("input, textarea, select, [contenteditable]")) return;
+        var search = document.querySelector('[role="search"] input[name="q"]');
+        if (search) { e.preventDefault(); search.focus(); }
+      });
+    </script>
     {% block extra_js %}{% endblock %}
   </body>
 </html>

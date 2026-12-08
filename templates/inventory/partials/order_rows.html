@@ -35,5 +35,9 @@
 {% url 'inventory:order_list' as list_url %}
 {% include "inventory/partials/pagination.html" with list_url=list_url target="#order-results" form="#order-filter-form" %}
 {% else %}
-<p class="empty">No orders match this search.</p>
+<div class="table-frame empty-state">
+  <h2>No orders match these filters</h2>
+  <p>Try a different client, order number or model.</p>
+  <a class="secondary" href="{% url 'inventory:order_list' %}">Clear all filters</a>
+</div>
 {% endif %}

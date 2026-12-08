@@ -8,7 +8,7 @@
   </div>
 
   <section class="card intake-card">
-    <form method="post">
+    <form method="post" data-draft="order-new" data-draft-keep data-draft-restore="{% if not header_form.is_bound %}1{% endif %}">
       {% csrf_token %}
       {{ header_form.non_field_errors }}
       <div class="field-row">

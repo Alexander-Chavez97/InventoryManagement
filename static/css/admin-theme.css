@@ -1,165 +1,161 @@
 /* ---------------------------------------------------------------------
    Novastar IMS -- Django admin theme
-   Re-skins the built-in admin with our own palette and type instead of
-   rebuilding every admin screen from scratch. We force the same branded
-   values for the light/dark/auto variable sets Django ships (see
-   django/contrib/admin/static/admin/css/{base,dark_mode}.css) since the
-   rest of the app only has one, always-light look -- the admin's
-   light/dark toggle stays in place but intentionally renders the same
-   branded theme either way.
+   Re-skins the built-in admin with the storefront/IMS tokens (static/css/
+   app.css) through the variables Django exposes in admin/css/base.css,
+   plus a few component overrides. Dark mode is switched off in
+   templates/admin/base_site.html, so only this light set applies.
    --------------------------------------------------------------------- */
 
-html[data-theme="light"],
-html[data-theme="dark"],
 :root {
-  --primary: #000080;
-  --secondary: #111111;
-  --accent: #e03333;
+  --primary: #780001;
+  --secondary: #780001;
+  --accent: #780001;
   --primary-fg: #ffffff;
 
-  --body-fg: #111111;
-  --body-bg: #ffffff;
-  --body-quiet-color: #808080;
-  --body-medium-color: #4d4d4d;
-  --body-loud-color: #000000;
+  --body-fg: #000100;
+  --body-bg: #fafcf9;
+  --body-quiet-color: #626461;
+  --body-medium-color: #4b4d4a;
+  --body-loud-color: #000100;
 
-  --header-color: #ffffff;
-  --header-branding-color: var(--accent);
-  --header-bg: var(--secondary);
-  --header-link-color: #ffffff;
+  --header-color: #000100;
+  --header-branding-color: #000100;
+  --header-bg: #ffffff;
+  --header-link-color: #000100;
 
-  --breadcrumbs-fg: #d8d8f0;
-  --breadcrumbs-link-fg: var(--body-bg);
-  --breadcrumbs-bg: #800000;
+  --breadcrumbs-fg: #626461;
+  --breadcrumbs-link-fg: #01036a;
+  --breadcrumbs-bg: #f1f3f0;
 
-  --link-fg: #000080;
-  --link-hover-color: #050066;
-  --link-selected-fg: #800000;
+  --link-fg: #01036a;
+  --link-hover-color: #780001;
+  --link-selected-fg: #780001;
 
-  --hairline-color: #e2e4e9;
-  --border-color: #808080;
+  --hairline-color: #e4e6e3;
+  --border-color: #d1d5db;
 
-  --error-fg: #9b1c1c;
+  --error-fg: #780001;
 
-  --message-success-bg: #e6e6f5;
-  --message-warning-bg: #fdf3e4;
-  --message-error-bg: #fdeaea;
+  --message-info-bg: #e8e9f3;
+  --message-success-bg: #e8e9f3;
+  --message-warning-bg: #f6efd9;
+  --message-error-bg: #f6e6e6;
 
-  --darkened-bg: #f3f4f6;
-  --selected-bg: #eef0fa;
-  --selected-row: #f5e9e9;
+  --darkened-bg: #f1f3f0;
+  --selected-bg: #e8e9f3;
+  --selected-row: #f1f3f0;
 
   --button-fg: #ffffff;
-  --button-bg: #800000;
-  --button-hover-bg: #660000;
-  --default-button-bg: #111111;
-  --default-button-hover-bg: #2b2b2b;
-  --close-button-bg: #808080;
-  --close-button-hover-bg: #666666;
+  --button-bg: #780001;
+  --button-hover-bg: #5c0001;
+  --default-button-bg: #780001;
+  --default-button-hover-bg: #5c0001;
+  --close-button-bg: #626461;
+  --close-button-hover-bg: #000100;
   --delete-button-bg: #9b1c1c;
   --delete-button-hover-bg: #7a1616;
 
-  --object-tools-fg: var(--button-fg);
-  --object-tools-bg: var(--close-button-bg);
-  --object-tools-hover-bg: var(--close-button-hover-bg);
+  --object-tools-fg: #ffffff;
+  --object-tools-bg: #780001;
+  --object-tools-hover-bg: #5c0001;
 
-  --font-family-primary: 'Inter', "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-family-primary: "Inter", "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
 
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --primary: #000080;
-    --secondary: #111111;
-    --accent: #e03333;
-    --primary-fg: #ffffff;
+body { font-size: 0.875rem; -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid #780001; outline-offset: 2px; }
 
-    --body-fg: #111111;
-    --body-bg: #ffffff;
-    --body-quiet-color: #808080;
-    --body-medium-color: #4d4d4d;
-    --body-loud-color: #000000;
-
-    --breadcrumbs-fg: #d8d8f0;
-    --breadcrumbs-link-fg: var(--body-bg);
-    --breadcrumbs-bg: #800000;
-
-    --link-fg: #000080;
-    --link-hover-color: #050066;
-    --link-selected-fg: #800000;
-
-    --hairline-color: #e2e4e9;
-    --border-color: #808080;
-
-    --error-fg: #9b1c1c;
-
-    --darkened-bg: #f3f4f6;
-    --selected-bg: #eef0fa;
-    --selected-row: #f5e9e9;
-
-    --close-button-bg: #808080;
-    --close-button-hover-bg: #666666;
-
-    color-scheme: light;
-  }
-}
-
-/* ---------- Header / branding ---------- */
+/* ---------- Header ---------- */
 
 #header {
-  padding: 14px 24px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--body-fg);
 }
+#branding { display: flex; align-items: center; gap: 16px; }
+.novastar-admin-brand { display: flex; align-items: center; gap: 12px; text-decoration: none !important; }
+.novastar-admin-brand img { display: block; height: 36px; width: auto; }
+.novastar-admin-tag { padding-left: 12px; border-left: 1px solid var(--border-color); color: var(--body-quiet-color); font-size: 14px; font-weight: 500; }
+.novastar-admin-back { font-size: 14px; color: var(--link-fg) !important; }
+.novastar-admin-back:hover { color: var(--link-hover-color) !important; }
 
-.novastar-admin-brand {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  text-decoration: none !important;
-}
-.novastar-admin-brand-title {
-  font-family: 'Crimson Text', Georgia, serif;
-  font-style: italic;
-  font-weight: 700;
-  font-size: 22px;
-  line-height: 1;
-  color: var(--accent);
-}
-.novastar-admin-brand-sub {
-  font-size: 10px;
+#user-tools, #logout-form button { font-size: 14px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+#user-tools a, #logout-form button { border-bottom: 0; text-decoration: underline; text-decoration-color: #780001; text-underline-offset: 3px; }
+#user-tools a:hover, #logout-form button:hover { color: #780001; }
+.theme-toggle { display: none !important; }
+
+/* ---------- Breadcrumbs ---------- */
+
+div.breadcrumbs { padding: 12px 24px; border-bottom: 1px solid var(--hairline-color); font-size: 14px; }
+div.breadcrumbs a { text-decoration: none; }
+div.breadcrumbs a:hover { color: var(--link-hover-color); }
+
+/* ---------- Content ---------- */
+
+#content h1 { font-size: 24px; font-weight: 600; color: var(--body-loud-color); }
+#content h2 { font-weight: 600; }
+#content-related { background: transparent; }
+
+/* Module headers: quiet band instead of a solid colour bar */
+.module h2, .module caption, .inline-group h2, #nav-sidebar .module caption, #changelist-filter h2 {
+  background: var(--darkened-bg);
+  color: var(--body-fg);
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #ffffff;
+  letter-spacing: 0;
+  text-transform: none;
 }
-.novastar-admin-back {
-  display: inline-block;
-  margin-left: 16px;
+.module h2 a, .module caption a, #nav-sidebar .module caption a { color: var(--body-fg); }
+.module, #changelist-filter, #nav-sidebar .module { border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; }
+/* The changelist wraps both the results and the filter panel: no frame of its own, and no clipping of the scrolling table. */
+#changelist.module { border: 0; border-radius: 0; overflow: visible; }
+#changelist .results { border: 1px solid var(--border-color); border-radius: 10px; }
+
+/* Table headers and row links */
+thead th, tfoot td, #changelist table thead th {
+  background: var(--darkened-bg);
+  color: var(--body-quiet-color);
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.75) !important;
-  text-decoration: none !important;
+  font-weight: 600;
+  text-transform: none;
 }
-.novastar-admin-back:hover {
-  color: #ffffff !important;
-  text-decoration: underline !important;
-}
+#result_list tbody th a, #result_list tbody td a { font-weight: 600; color: #780001; }
 
-#user-tools {
-  font-size: 13px;
-}
+/* ---------- Buttons ---------- */
 
-/* ---------- Buttons / inputs ---------- */
-
-.button,
-input[type="submit"],
-input[type="button"],
-.submit-row input,
-a.button {
-  border-radius: 8px;
+.button, input[type="submit"], input[type="button"], .submit-row input, a.button, .object-tools a,
+.submit-row a.deletelink, .submit-row a.closelink {
+  border-radius: 6px;
+  font-weight: 500;
 }
+.object-tools a:link, .object-tools a:visited { font-size: 13px; letter-spacing: 0; text-transform: none; }
+.submit-row { background: var(--darkened-bg); border: 1px solid var(--border-color); border-radius: 10px; }
 
-.module h2,
-.module caption,
-.inline-group h2 {
-  border-radius: 0;
+/* ---------- Form controls ---------- */
+
+input[type="text"], input[type="password"], input[type="email"], input[type="url"], input[type="number"],
+input[type="tel"], input[type="search"], textarea, select, .vTextField {
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 8px 10px;
 }
+select { height: auto; min-height: 2.25rem; padding: 6px 8px; }
+input:focus, textarea:focus, select:focus { border-color: #780001; outline: 2px solid #780001; outline-offset: -1px; }
+
+/* ---------- Sidebar ---------- */
+
+#nav-sidebar { background: var(--body-bg); }
+#nav-sidebar .current-model { background: var(--selected-row); box-shadow: inset 3px 0 0 #780001; }
+#nav-filter { border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 10px; }
+.toggle-nav-sidebar { color: var(--body-quiet-color); }
+
+/* ---------- Login page ---------- */
+
+body.login { background: #f1f3f0; }
+.login #container { border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; }
+.login #header { justify-content: center; }
+.login .novastar-admin-back { display: none; }
+.login .submit-row { background: none; border: 0; padding: 0; margin-top: 8px; }
+.login .submit-row input { width: 100%; padding: 12px; font-size: 14px; }

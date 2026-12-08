@@ -4,6 +4,7 @@
     type="button"
     class="detail-panel-close"
     aria-label="Close item details"
+    data-tooltip="Close item details"
     hx-get="{% url 'inventory:item_detail_panel_clear' %}"
     hx-target="#item-detail-content"
     hx-swap="innerHTML"

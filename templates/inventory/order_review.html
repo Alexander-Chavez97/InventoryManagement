@@ -58,8 +58,15 @@
     </div>
 
     <div class="form-actions">
-      <a class="secondary" href="{% url 'inventory:order_new' %}">Edit instead</a>
       <form method="post" action="{% url 'inventory:order_new' %}">
+        {% csrf_token %}
+        {% for key, value in hidden_fields %}
+        <input type="hidden" name="{{ key }}" value="{{ value }}" />
+        {% endfor %}
+        <input type="hidden" name="edit" value="1" />
+        <button type="submit" class="secondary">Edit instead</button>
+      </form>
+      <form method="post" action="{% url 'inventory:order_new' %}" data-draft-clear="order-new">
         {% csrf_token %}
         {% for key, value in hidden_fields %}
         <input type="hidden" name="{{ key }}" value="{{ value }}" />
