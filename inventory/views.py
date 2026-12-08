@@ -399,7 +399,7 @@ def scanner_intake(request):
             if request.htmx:
                 response = render(
                     request,
-                    "inventory/partials/intake_success.html",
+                    "inventory/partials/intake_fields.html",
                     {
                         "item": item,
                         "form": ScannerIntakeForm(),
@@ -430,7 +430,7 @@ def scanner_intake(request):
         if request.htmx:
             return render(
                 request,
-                "inventory/partials/intake_form.html",
+                "inventory/partials/intake_fields.html",
                 {"form": form, "catalog_names": _catalog_names()},
                 status=422,
             )
