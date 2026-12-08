@@ -87,7 +87,9 @@ def _item_list_context(request):
     form, items, include_out_of_stock = _filtered_items(request)
     # The stats bar's counts follow the same out-of-stock toggle as the list
     # below it, so "total" means "however many are currently in view."
-    counts_source = Item.objects if include_out_of_stock else Item.objects.exclude(quantity=0)
+    counts_source = (
+        Item.objects if include_out_of_stock else Item.objects.exclude(quantity=0)
+    )
     counts = counts_source.aggregate(
         total=Count("id"),
         active=Count("id", filter=Q(status="ACTIVE")),
@@ -102,6 +104,9 @@ def _item_list_context(request):
         "items": page_obj,
         "page_obj": page_obj,
         "paginator": paginator,
+        "page_range": paginator.get_elided_page_range(
+            page_obj.number, on_each_side=1, on_ends=1
+        ),
         "counts": counts,
         "category_count": Category.objects.count(),
     }
@@ -129,8 +134,13 @@ def _xlsx_response(filename, headers, rows):
         sheet.append(row)
 
     for column_cells in sheet.columns:
-        longest = max((len(str(cell.value)) if cell.value is not None else 0) for cell in column_cells)
-        sheet.column_dimensions[column_cells[0].column_letter].width = min(max(longest + 2, 10), 40)
+        longest = max(
+            (len(str(cell.value)) if cell.value is not None else 0)
+            for cell in column_cells
+        )
+        sheet.column_dimensions[column_cells[0].column_letter].width = min(
+            max(longest + 2, 10), 40
+        )
 
     response = HttpResponse(
         content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -145,7 +155,15 @@ def item_export(request):
     """Same filters as the inventory search page (see _filtered_items) --
     exports exactly what's currently in view there, not the whole table."""
     _, items, _ = _filtered_items(request)
-    headers = ["Model Name", "Category", "Status", "Quantity", "Location", "Price", "Updated"]
+    headers = [
+        "Model Name",
+        "Category",
+        "Status",
+        "Quantity",
+        "Location",
+        "Price",
+        "Updated",
+    ]
     rows = [
         [
             item.model_name,
@@ -167,7 +185,16 @@ def order_export(request):
     """Same filters as the order list page (see _filtered_orders) --
     exports exactly what's currently in view there, not every order."""
     _, orders = _filtered_orders(request)
-    headers = ["Order #", "Date", "Client Name", "Client Email", "Job Reference", "Items", "Email Sent", "Created By"]
+    headers = [
+        "Order #",
+        "Date",
+        "Client Name",
+        "Client Email",
+        "Job Reference",
+        "Items",
+        "Email Sent",
+        "Created By",
+    ]
     rows = [
         [
             order.order_number,
@@ -190,7 +217,9 @@ def item_detail(request, pk):
     item = get_object_or_404(
         Item.objects.select_related(
             "location", "subsubcategory__subcategory__category"
-        ).prefetch_related("status_history__changed_by", "photos", "order_lines__order"),
+        ).prefetch_related(
+            "status_history__changed_by", "photos", "order_lines__order"
+        ),
         pk=pk,
     )
     if request.method == "POST" and request.POST.get("intent") == "photos":
@@ -242,9 +271,11 @@ def item_detail_panel(request, pk):
     status_labels = dict(Item.STATUS_CHOICES)
     history = [
         {
-            "old_label": status_labels.get(event.old_status, event.old_status)
-            if event.old_status
-            else "Created",
+            "old_label": (
+                status_labels.get(event.old_status, event.old_status)
+                if event.old_status
+                else "Created"
+            ),
             "new_label": status_labels.get(event.new_status, event.new_status),
             "changed_at": event.changed_at,
             "changed_by": event.changed_by,
@@ -351,7 +382,9 @@ def scanner_intake(request):
                 item._changed_by = request.user
                 item.save(update_fields=update_fields)
             _save_photos(item, request.FILES.getlist("photos"))
-            _catalog_entry, is_new_model, matched_pattern = register_model_name(item.model_name)
+            _catalog_entry, is_new_model, matched_pattern = register_model_name(
+                item.model_name
+            )
 
             if merged:
                 base_message = f"Added {cleaned['quantity']} more {item.model_name} -- now {item.quantity} total."
@@ -403,7 +436,11 @@ def scanner_intake(request):
             )
     else:
         form = ScannerIntakeForm()
-    return render(request, "inventory/intake.html", {"form": form, "catalog_names": _catalog_names()})
+    return render(
+        request,
+        "inventory/intake.html",
+        {"form": form, "catalog_names": _catalog_names()},
+    )
 
 
 @login_required
@@ -428,7 +465,9 @@ def model_lookup(request):
             .select_related("subsubcategory__subcategory__category", "location")
             .order_by("-updated_at")
         )
-        leaf_ids = {item.subsubcategory_id for item in matches if item.subsubcategory_id}
+        leaf_ids = {
+            item.subsubcategory_id for item in matches if item.subsubcategory_id
+        }
         if len(leaf_ids) == 1:
             subsubcategory = matches[0].subsubcategory
             subcategory = subsubcategory.subcategory
@@ -441,10 +480,16 @@ def model_lookup(request):
         # vendor_description / vendor_list_price / suggested_subsubcategory
         # are never treated as confirmed inventory, so the template always
         # shows this as a suggestion to double-check rather than a fact.
-        catalog_entry = ModelCatalog.objects.filter(name__iexact=model_name).select_related(
-            "suggested_subsubcategory__subcategory__category"
-        ).first()
-        if category is None and catalog_entry and catalog_entry.suggested_subsubcategory:
+        catalog_entry = (
+            ModelCatalog.objects.filter(name__iexact=model_name)
+            .select_related("suggested_subsubcategory__subcategory__category")
+            .first()
+        )
+        if (
+            category is None
+            and catalog_entry
+            and catalog_entry.suggested_subsubcategory
+        ):
             subsubcategory = catalog_entry.suggested_subsubcategory
             subcategory = subsubcategory.subcategory
             category = subcategory.category
@@ -523,6 +568,7 @@ def quick_status(request, pk):
     messages.success(request, f"{item.model_name} set to {item.get_status_display()}.")
     return redirect("inventory:item_list")
 
+
 def _is_admin(user):
     """Owner-only gate. Owner == is_staff (so Django admin login works) and
     is_superuser (so admin permissions aren't a separate thing to manage)
@@ -531,6 +577,7 @@ def _is_admin(user):
     tier. Checking is_staff alone is enough here since nothing in this app
     can produce is_staff=True without is_superuser=True also being true."""
     return user.is_staff
+
 
 @login_required
 @user_passes_test(_is_admin)
@@ -543,10 +590,14 @@ def create_staff_user(request):
         form = SupervisorUserCreationForm(request.POST)
         if form.is_valid():
             user = form.save(commit=False)
-            user.is_staff = False # belt-and-suspenders: this view can never create an Owner
+            user.is_staff = (
+                False  # belt-and-suspenders: this view can never create an Owner
+            )
             user.is_superuser = False
             user.save()
-            messages.success(request, f"Supervisor account created for {user.username}.")
+            messages.success(
+                request, f"Supervisor account created for {user.username}."
+            )
             return redirect("inventory:create_staff")
     else:
         form = SupervisorUserCreationForm()
@@ -615,7 +666,8 @@ def order_new(request):
             lines = [
                 (form.cleaned_data["item"], form.cleaned_data["quantity_shipped"])
                 for form in formset.forms
-                if not formset._should_delete_form(form) and form.cleaned_data.get("item")
+                if not formset._should_delete_form(form)
+                and form.cleaned_data.get("item")
             ]
 
             if not is_confirm:
@@ -724,7 +776,9 @@ def _filtered_orders(request):
                 | Q(job_reference__icontains=query)
             )
         if model:
-            orders = orders.filter(lines__item__model_name__icontains=model.strip()).distinct()
+            orders = orders.filter(
+                lines__item__model_name__icontains=model.strip()
+            ).distinct()
         if min_items is not None:
             orders = orders.filter(item_count__gte=min_items)
         if max_items is not None:
@@ -742,6 +796,9 @@ def _order_list_context(request):
         "orders": page_obj,
         "page_obj": page_obj,
         "paginator": paginator,
+        "page_range": paginator.get_elided_page_range(
+            page_obj.number, on_each_side=1, on_ends=1
+        ),
     }
 
 
