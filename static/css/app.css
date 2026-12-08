@@ -136,19 +136,17 @@ h3 { font-weight: 600; }
 
 /* ---------- Page header ---------- */
 
-.page-header, .hero, .split {
+.page-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 16px;
 }
-.split > * { flex: 1; }
 .page-header { margin-bottom: 28px; }
 .page-subtitle { margin: 6px 0 0; color: var(--muted); font-size: 16px; }
 .page-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
-.muted, .eyebrow { color: var(--muted); font-size: 14px; }
-.eyebrow { text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; font-weight: 600; }
+.muted { color: var(--muted); font-size: 14px; }
 .photos-heading { margin: 0; font-size: 14px; font-weight: 600; }
 .empty { color: var(--muted); }
 .mono { font-family: ui-monospace, Consolas, monospace; }
@@ -277,7 +275,6 @@ body:has(.page--signed-out) { background: var(--band); }
   background: var(--band) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none'%3E%3Crect x='2.25' y='3.75' width='19.5' height='16.5' rx='2' stroke='%23777976' stroke-width='1.2'/%3E%3Ccircle cx='8' cy='9.5' r='1.6' stroke='%23777976' stroke-width='1.2'/%3E%3Cpath d='M3 16.5L8.5 11L13 15L17 11.5L21 15.5' stroke='%23777976' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center;
   background-size: 24px 24px;
 }
-.item-photo { max-width: 100%; border-radius: var(--radius); margin-top: 16px; }
 
 .intake-card > p, .intake-card > h1 { margin: 0; }
 .summary { display: flex; flex-wrap: wrap; gap: 16px 40px; margin: 0; }
@@ -290,13 +287,23 @@ body:has(.page--signed-out) { background: var(--band); }
 .email-status { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 6px !important; }
 .email-status form { margin: 0; }
 .back-link { align-self: flex-start; color: var(--maroon); text-decoration: underline; text-underline-offset: 3px; font-size: 16px; }
+/* ---------- Full item page ---------- */
+
+.item-page { display: flex; flex-direction: column; gap: 20px; max-width: 1120px; margin: 0 auto; }
+.item-header { align-items: center; margin-bottom: 0; }
+.item-header h1 { overflow-wrap: anywhere; }
+.item-header .badge { align-self: flex-start; }
+.item-summary { padding: 16px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); }
+.item-columns { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; align-items: start; }
+.item-column { display: flex; flex-direction: column; gap: 24px; }
+.split-row { align-items: flex-end; }
+.photo-gallery figure { margin: 0; }
+.photo-gallery figcaption { margin-top: 4px; font-size: 14px; }
+.timeline { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.timeline li { display: flex; flex-direction: column; gap: 2px; padding-left: 12px; border-left: 2px solid var(--border); }
+.field-help ul { margin: 0; padding-left: 18px; }
 .form-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .form-actions form { margin: 0; }
-.meta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.meta dt { color: var(--muted); font-size: 14px; }
-.meta dd { margin: 2px 0 0; }
-.history { padding-left: 18px; }
-.history li { margin: 6px 0; }
 
 /* ---------- Messages ---------- */
 
@@ -589,12 +596,14 @@ a.cell-strong:hover { color: var(--maroon-dark); }
   .page { padding: 20px 16px 40px; }
   h1 { font-size: 24px; }
 
-  .page-header, .hero, .split { flex-direction: column; align-items: stretch; }
+  .page-header { flex-direction: column; align-items: stretch; }
   .page-actions > * { flex: 1; }
   .field-row { flex-direction: column; gap: 20px; }
   .intake-card { padding: 20px 16px; }
   .intake-card .scan-actions { flex-direction: column; align-items: stretch; }
   .intake-card .primary { align-self: stretch; }
+  .item-columns { grid-template-columns: 1fr; }
+  .split-row .secondary { width: 100%; }
   .form-actions { flex-direction: column-reverse; align-items: stretch; }
   .form-actions form, .form-actions .primary { width: 100%; }
 
