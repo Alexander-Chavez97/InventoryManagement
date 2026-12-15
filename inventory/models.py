@@ -479,6 +479,10 @@ class OrderLine(models.Model):
     quantity_shipped = models.PositiveIntegerField()
     # Set on lines recorded from an eBay sale; unique, so one sale can never take stock twice.
     ebay_line_item_id = models.CharField(max_length=50, unique=True, null=True, blank=True)
+    # eBay lines only: units actually taken off stock (less than sold if IMS was short),
+    # and when a cancelled eBay sale put them back.
+    ebay_quantity_taken = models.PositiveIntegerField(null=True, blank=True)
+    ebay_cancelled_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["id"]

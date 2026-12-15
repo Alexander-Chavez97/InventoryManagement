@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import IntegrityError, transaction
+from django.utils import timezone
 from rest_framework import serializers, status, viewsets
 from rest_framework.permissions import BasePermission
 from rest_framework.response import Response
@@ -109,13 +110,14 @@ class EbayOrderView(APIView):
                 )
                 for line in new:
                     item = items[line["item_id"]]
+                    taken = min(line["quantity"], item.quantity)
                     OrderLine.objects.create(
                         order=order,
                         item=item,
                         quantity_shipped=line["quantity"],
                         ebay_line_item_id=line["line_item_id"],
+                        ebay_quantity_taken=taken,
                     )
-                    taken = min(line["quantity"], item.quantity)
                     if taken < line["quantity"]:
                         answer["short"].append(
                             {
@@ -141,3 +143,53 @@ class EbayOrderView(APIView):
                 status=status.HTTP_409_CONFLICT,
             )
         return Response(answer, status=status.HTTP_201_CREATED)
+
+
+class EbayCancelIn(serializers.Serializer):
+    line_item_ids = serializers.ListField(
+        child=serializers.CharField(max_length=50), allow_empty=False, max_length=200
+    )
+
+
+class EbayCancelView(APIView):
+    """POST /api/ebay-orders/cancel/: an eBay sale was cancelled, put its stock back.
+
+    Returns what each line actually took (never more), notes it on the order, and marks the
+    line so sending again changes nothing. Lines IMS never recorded are listed as unknown.
+    """
+
+    permission_classes = [CanRecordEbaySales]
+
+    def post(self, request):
+        incoming = EbayCancelIn(data=request.data)
+        incoming.is_valid(raise_exception=True)
+        wanted = set(incoming.validated_data["line_item_ids"])
+        answer = {"returned": [], "already_returned": [], "unknown": []}
+        with transaction.atomic():
+            lines = list(
+                OrderLine.objects.select_for_update()
+                .filter(ebay_line_item_id__in=wanted)
+                .select_related("order")
+            )
+            found = {line.ebay_line_item_id for line in lines}
+            answer["unknown"] = sorted(wanted - found)
+            todo = [line for line in lines if line.ebay_cancelled_at is None]
+            answer["already_returned"] = sorted(found - {line.ebay_line_item_id for line in todo})
+            ids = {line.item_id for line in todo}
+            # Locked in id order, like order_new, so two writers can't deadlock.
+            items = {i.pk: i for i in Item.objects.select_for_update().filter(pk__in=ids).order_by("pk")}
+            orders = {}  # one copy per order, so two lines' notes don't overwrite each other
+            for line in todo:
+                item = items[line.item_id]
+                back = line.ebay_quantity_taken or 0
+                item.quantity += back
+                item.save(update_fields=["quantity"])
+                line.ebay_cancelled_at = timezone.now()
+                line.save(update_fields=["ebay_cancelled_at"])
+                order = orders.setdefault(line.order_id, line.order)
+                order.notes += f" eBay sale cancelled: {back} x {item.model_name} put back in stock."
+                answer["returned"].append(line.ebay_line_item_id)
+            for order in orders.values():
+                order.save(update_fields=["notes"])
+        answer["returned"].sort()
+        return Response(answer)
