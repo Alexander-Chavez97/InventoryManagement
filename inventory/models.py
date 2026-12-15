@@ -477,6 +477,8 @@ class OrderLine(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="lines")
     item = models.ForeignKey(Item, on_delete=models.PROTECT, related_name="order_lines")
     quantity_shipped = models.PositiveIntegerField()
+    # Set on lines recorded from an eBay sale; unique, so one sale can never take stock twice.
+    ebay_line_item_id = models.CharField(max_length=50, unique=True, null=True, blank=True)
 
     class Meta:
         ordering = ["id"]

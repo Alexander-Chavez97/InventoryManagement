@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "rest_framework",
+    "rest_framework.authtoken",  # the eBay manager's API login (manage.py ebay_api_token)
     "django_htmx",
     "axes",
     "inventory",
@@ -177,6 +178,11 @@ LOGIN_REDIRECT_URL = "inventory:item_list"
 LOGOUT_REDIRECT_URL = "login"
 
 REST_FRAMEWORK = {
+    # Browser sessions for staff, plus tokens for other Novastar sites (the eBay manager).
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.SessionAuthentication",
+        "rest_framework.authentication.TokenAuthentication",
+    ],
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
@@ -211,3 +217,6 @@ EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "True") == "True"
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "inventory@novastartx.com")
+# Client email recorded on orders made from eBay sales (POST /api/ebay-orders/). Nothing is
+# ever emailed for those orders; the field is just required on every Order.
+EBAY_ORDER_EMAIL = os.environ.get("EBAY_ORDER_EMAIL", "ebay@novastartx.com")
