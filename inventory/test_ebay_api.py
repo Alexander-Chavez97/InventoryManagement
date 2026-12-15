@@ -145,3 +145,53 @@ class EbayOrderTests(TestCase):
         self.assertEqual(OrderLine.objects.filter(ebay_line_item_id="L1").count(), 1)
         # Normal orders have no eBay line id, and any number of them can be empty.
         self.assertFalse(OrderLine.objects.filter(ebay_line_item_id__isnull=True).exists())
+
+
+class EbayCancelTests(TestCase):
+    def setUp(self):
+        api_user = User.objects.create_user("ebay-manager")
+        api_user.user_permissions.add(Permission.objects.get(codename="add_order"))
+        self.client = APIClient()
+        self.client.force_authenticate(api_user)
+        self.radio = Item.objects.create(model_name="IC-F52D", status="ACTIVE", quantity=6)
+        self.camera = Item.objects.create(model_name="DS-2CD2347G2", status="ACTIVE", quantity=2)
+
+    def cancel(self, *line_ids):
+        return self.client.post(URL + "cancel/", {"line_item_ids": list(line_ids)}, format="json")
+
+    def test_cancel_puts_stock_back_and_notes_the_order(self):
+        self.client.post(URL, sale(("L1", self.radio.pk, 2), ("L2", self.camera.pk, 1)), format="json")
+        response = self.cancel("L1", "L2")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["returned"], ["L1", "L2"])
+        self.radio.refresh_from_db()
+        self.camera.refresh_from_db()
+        self.assertEqual((self.radio.quantity, self.camera.quantity), (6, 2))
+        notes = Order.objects.get().notes
+        self.assertIn("2 x IC-F52D put back", notes)
+        self.assertIn("1 x DS-2CD2347G2 put back", notes)  # both lines' notes kept
+
+    def test_cancelling_again_changes_nothing(self):
+        self.client.post(URL, sale(("L1", self.radio.pk, 2)), format="json")
+        self.cancel("L1")
+        response = self.cancel("L1")
+        self.assertEqual((response.data["returned"], response.data["already_returned"]), ([], ["L1"]))
+        self.radio.refresh_from_db()
+        self.assertEqual(self.radio.quantity, 6)
+
+    def test_short_sale_only_returns_what_it_took(self):
+        self.client.post(URL, sale(("L1", self.camera.pk, 5)), format="json")  # took 2 of 5
+        self.cancel("L1")
+        self.camera.refresh_from_db()
+        self.assertEqual(self.camera.quantity, 2)
+
+    def test_unknown_lines_are_reported_not_refused(self):
+        response = self.cancel("NOPE")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["unknown"], ["NOPE"])
+
+    def test_needs_permission(self):
+        client = APIClient()
+        client.force_authenticate(User.objects.create_user("clerk"))
+        response = client.post(URL + "cancel/", {"line_item_ids": ["L1"]}, format="json")
+        self.assertEqual(response.status_code, 403)
