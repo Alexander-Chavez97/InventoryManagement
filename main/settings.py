@@ -37,7 +37,9 @@ SENTRY_OPTIONS = {
     "send_default_pii": False,
     "environment": os.environ.get("DJANGO_ENV", "production"),
 }
-if SENTRY_DSN:
+# Not during tests: they upload broken files on purpose, and those handled errors
+# would show up in Sentry as real ones.
+if SENTRY_DSN and not TESTING:
     sentry_sdk.init(dsn=SENTRY_DSN, **SENTRY_OPTIONS)
 
 ALLOWED_HOSTS = [
